@@ -1,0 +1,13 @@
+{
+  "source": "India Meteorological Department (IMD) - RMC Guwahati",
+  "district_code": "279",
+  "district_name": "East Khasi Hills",
+  "state": "Meghalaya",
+  "actual_rainfall_mm": 28.4,
+  "normal_rainfall_mm": 22.1,
+  "departure_pct": 28.5,
+  "warning_level": "YELLOW_WATCH",
+  "observed_at": "2024-09-22T08:30:00+05:30",
+  "station": "Shillong C.S.O.",
+  "bulletin_type": "Daily District Rainfall Summary"
+}

@@ -1,0 +1,13 @@
+{
+  "source": "India Meteorological Department (IMD) - RMC Guwahati",
+  "district_code": "298",
+  "district_name": "Kamrup Metropolitan",
+  "state": "Assam",
+  "actual_rainfall_mm": 14.2,
+  "normal_rainfall_mm": 12.8,
+  "departure_pct": 10.9,
+  "warning_level": "GREEN_NORMAL",
+  "observed_at": "2024-09-22T08:30:00+05:30",
+  "station": "Guwahati Borjhar Airport",
+  "bulletin_type": "Daily District Rainfall Summary"
+}

@@ -1,0 +1,21 @@
+{
+  "source": "Bhuvan / NRSC",
+  "product": "CartoDEM 1 Arc-Second (N25E091)",
+  "version": "3 R1",
+  "acquisition_time": "2024-01-01T00:00:00Z",
+  "spatial_resolution": "1 arc-second (~30m)",
+  "temporal_resolution": "static",
+  "crs": "EPSG:4326 (WGS84)",
+  "bbox": [
+    91.0,
+    25.0,
+    92.0,
+    26.0
+  ],
+  "authentic": true,
+  "generated_at": "2026-09-07T17:43:01.274188+00:00",
+  "extra_notes": {
+    "vertical_accuracy_m": 8.0,
+    "derived_from": "Cartosat-1 stereo"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "model_name": "RandomForestClassifier",
+  "model_version": "1.0.0",
+  "training_timestamp": "2026-09-09T07:28:47Z",
+  "hyperparameters": {
+    "n_estimators": 300,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "dataset": {
+    "source_file": "India_dataset/India_dataset.gpkg",
+    "layer": "fit lr",
+    "total_samples": 124553,
+    "target_variable": "y",
+    "negative_samples_y0": 121475,
+    "positive_samples_y1": 3078,
+    "class_imbalance_ratio": 39.46556205328135
+  },
+  "spatial_cross_validation": {
+    "n_folds": 5,
+    "method": "Centroid-based spatial clustering (KMeans)",
+    "fold_results": [
+      {
+        "fold": 1,
+        "val_samples": 32128,
+        "val_positive": 890,
+        "roc_auc": 0.7967437203751411,
+        "pr_auc": 0.10118047231695404,
+        "brier_score": 0.026010861825237677
+      },
+      {
+        "fold": 2,
+        "val_samples": 26122,
+        "val_positive": 463,
+        "roc_auc": 0.7134671737660497,
+        "pr_auc": 0.048205085094604985,
+        "brier_score": 0.018636292515220018
+      },
+      {
+        "fold": 3,
+        "val_samples": 21024,
+        "val_positive": 908,
+        "roc_auc": 0.7836740462585725,
+        "pr_auc": 0.12995510269298471,
+        "brier_score": 0.03983553957181899
+      },
+      {
+        "fold": 4,
+        "val_samples": 24128,
+        "val_positive": 641,
+        "roc_auc": 0.7184089356165894,
+        "pr_auc": 0.06544035076940367,
+        "brier_score": 0.03640354820586501
+      },
+      {
+        "fold": 5,
+        "val_samples": 21151,
+        "val_positive": 176,
+        "roc_auc": 0.710933876909741,
+        "pr_auc": 0.028641101282530494,
+        "brier_score": 0.009940521903632074
+      }
+    ]
+  },
+  "out_of_fold_metrics": {
+    "roc_auc": 0.7599677748104074,
+    "pr_auc": 0.06937833826378925,
+    "brier_score": 0.026082016295525347,
+    "baseline_lr_cv_roc_auc": 0.7884,
+    "delta_vs_baseline": -0.02843222518959254,
+    "is_superior_to_baseline": false,
+    "optimal_threshold_metrics": {
+      "threshold": 0.15,
+      "precision": 0.08828772150571458,
+      "recall": 0.27355425601039635,
+      "f1_score": 0.13349187475227903,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          112780,
+          8695
+        ],
+        [
+          2236,
+          842
+        ]
+      ]
+    },
+    "default_0_5_threshold_metrics": {
+      "threshold": 0.5,
+      "precision": 0.14285714285714285,
+      "recall": 0.00649772579597141,
+      "f1_score": 0.012430080795525171,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          121355,
+          120
+        ],
+        [
+          3058,
+          20
+        ]
+      ]
+    }
+  }
+}

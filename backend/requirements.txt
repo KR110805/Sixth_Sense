@@ -1,0 +1,17 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+sqlalchemy>=2.0.36
+asyncpg>=0.30.0
+geoalchemy2>=0.16.0
+psycopg[binary]>=3.2.3
+httpx>=0.28.0
+python-dotenv>=1.0.1
+greenlet>=3.1.1
+websockets>=14.0
+paho-mqtt>=2.0.0
+numpy>=1.26.0
+h5py>=3.11.0
+tifffile>=2024.0.0
+scikit-learn>=1.4.0

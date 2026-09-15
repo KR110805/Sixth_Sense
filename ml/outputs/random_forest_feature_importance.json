@@ -1,0 +1,167 @@
+[
+  {
+    "feature": "Rlf_mean",
+    "importance": 0.15592595036590745,
+    "rank": 1
+  },
+  {
+    "feature": "Slope_mean",
+    "importance": 0.14107127178477818,
+    "rank": 2
+  },
+  {
+    "feature": "area",
+    "importance": 0.14003761717585006,
+    "rank": 3
+  },
+  {
+    "feature": "RnSum_mean",
+    "importance": 0.09410321600964007,
+    "rank": 4
+  },
+  {
+    "feature": "NDVI_mean",
+    "importance": 0.0880781019925712,
+    "rank": 5
+  },
+  {
+    "feature": "VCv_mean",
+    "importance": 0.07816751055492231,
+    "rank": 6
+  },
+  {
+    "feature": "HCv_mean",
+    "importance": 0.07463018620345811,
+    "rank": 7
+  },
+  {
+    "feature": "pga_mean",
+    "importance": 0.041541329190796075,
+    "rank": 8
+  },
+  {
+    "feature": "lcover_40",
+    "importance": 0.03817683059767466,
+    "rank": 9
+  },
+  {
+    "feature": "lcover_130",
+    "importance": 0.02794410071450103,
+    "rank": 10
+  },
+  {
+    "feature": "lcover_100",
+    "importance": 0.023144832560246915,
+    "rank": 11
+  },
+  {
+    "feature": "lcover_70",
+    "importance": 0.020721041547765835,
+    "rank": 12
+  },
+  {
+    "feature": "lcover_50",
+    "importance": 0.01819063938977987,
+    "rank": 13
+  },
+  {
+    "feature": "lcover_30",
+    "importance": 0.016990743955178876,
+    "rank": 14
+  },
+  {
+    "feature": "lcover_20",
+    "importance": 0.011821318180132491,
+    "rank": 15
+  },
+  {
+    "feature": "lcover_14",
+    "importance": 0.009911627409341648,
+    "rank": 16
+  },
+  {
+    "feature": "lcover_60",
+    "importance": 0.004777821494488227,
+    "rank": 17
+  },
+  {
+    "feature": "litho_6",
+    "importance": 0.0037612547529396532,
+    "rank": 18
+  },
+  {
+    "feature": "lcover_11",
+    "importance": 0.002427772960401793,
+    "rank": 19
+  },
+  {
+    "feature": "litho_7",
+    "importance": 0.0022485971285546133,
+    "rank": 20
+  },
+  {
+    "feature": "litho_1",
+    "importance": 0.0017098188611918855,
+    "rank": 21
+  },
+  {
+    "feature": "litho_2",
+    "importance": 0.0015463325221643086,
+    "rank": 22
+  },
+  {
+    "feature": "litho_0",
+    "importance": 0.0013627903121298825,
+    "rank": 23
+  },
+  {
+    "feature": "lcover_120",
+    "importance": 0.00042070961319503654,
+    "rank": 24
+  },
+  {
+    "feature": "litho_8",
+    "importance": 0.0003959267973427373,
+    "rank": 25
+  },
+  {
+    "feature": "lcover_210",
+    "importance": 0.0003753677508186477,
+    "rank": 26
+  },
+  {
+    "feature": "lcover_110",
+    "importance": 0.000258764772778918,
+    "rank": 27
+  },
+  {
+    "feature": "lcover_140",
+    "importance": 0.00015028957035851908,
+    "rank": 28
+  },
+  {
+    "feature": "lcover_190",
+    "importance": 0.0001025933393981744,
+    "rank": 29
+  },
+  {
+    "feature": "litho_4",
+    "importance": 3.582654307715137e-06,
+    "rank": 30
+  },
+  {
+    "feature": "lcover_200",
+    "importance": 1.4369970063057021e-06,
+    "rank": 31
+  },
+  {
+    "feature": "litho_3",
+    "importance": 5.730879490270133e-07,
+    "rank": 32
+  },
+  {
+    "feature": "litho_5",
+    "importance": 4.975242966522098e-08,
+    "rank": 33
+  }
+]

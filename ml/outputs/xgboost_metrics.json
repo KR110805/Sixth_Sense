@@ -1,0 +1,115 @@
+{
+  "experiment_name": "Phase 4.3.1 XGBoost Landslide Susceptibility",
+  "timestamp": "2026-09-09T07:34:28Z",
+  "model_architecture": "XGBClassifier",
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "scale_pos_weight": 39.47,
+    "random_state": 42,
+    "n_jobs": -1,
+    "eval_metric": "logloss",
+    "tree_method": "hist"
+  },
+  "dataset": {
+    "file": "India_dataset/India_dataset.gpkg",
+    "layer": "fit lr",
+    "total_samples": 124553,
+    "positive_samples": 3078,
+    "negative_samples": 121475,
+    "imbalance_ratio": 39.46556205328135
+  },
+  "spatial_cross_validation": {
+    "n_folds": 5,
+    "folds_distribution": [
+      {
+        "fold": 1,
+        "val_samples": 32128,
+        "val_positive": 890,
+        "roc_auc": 0.806305666319687,
+        "pr_auc": 0.09780467905756907,
+        "brier_score": 0.05784936621785164
+      },
+      {
+        "fold": 2,
+        "val_samples": 26122,
+        "val_positive": 463,
+        "roc_auc": 0.716695214365313,
+        "pr_auc": 0.04577347341503679,
+        "brier_score": 0.08457180112600327
+      },
+      {
+        "fold": 3,
+        "val_samples": 21024,
+        "val_positive": 908,
+        "roc_auc": 0.7209635107565547,
+        "pr_auc": 0.09936785062181319,
+        "brier_score": 0.11042556911706924
+      },
+      {
+        "fold": 4,
+        "val_samples": 24128,
+        "val_positive": 641,
+        "roc_auc": 0.7128285923364384,
+        "pr_auc": 0.06986047016545587,
+        "brier_score": 0.20429041981697083
+      },
+      {
+        "fold": 5,
+        "val_samples": 21151,
+        "val_positive": 176,
+        "roc_auc": 0.7217759237187127,
+        "pr_auc": 0.024626603066198724,
+        "brier_score": 0.05350877717137337
+      }
+    ]
+  },
+  "out_of_fold_metrics": {
+    "roc_auc": 0.742365727150879,
+    "pr_auc": 0.0636013593489064,
+    "brier_score": 0.09995937033218648,
+    "comparisons": {
+      "random_forest_roc_auc": 0.76,
+      "delta_vs_random_forest": -0.017634272849121002,
+      "beat_random_forest": false,
+      "logistic_regression_roc_auc": 0.7884,
+      "delta_vs_logistic_regression": -0.04603427284912098,
+      "beat_logistic_regression": false
+    },
+    "optimal_threshold_f1": {
+      "threshold": 0.6628909707069397,
+      "precision": 0.08075249552086,
+      "recall": 0.20500324886289797,
+      "f1_score": 0.11586485489885827,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          114292,
+          7183
+        ],
+        [
+          2447,
+          631
+        ]
+      ]
+    },
+    "default_0_5_threshold": {
+      "threshold": 0.5,
+      "precision": 0.06634021219540633,
+      "recall": 0.3697205977907732,
+      "f1_score": 0.11249505733491498,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          105459,
+          16016
+        ],
+        [
+          1940,
+          1138
+        ]
+      ]
+    }
+  }
+}

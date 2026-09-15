@@ -1,0 +1,20 @@
+{
+  "source": "MOSDAC",
+  "product": "SMAP Soil Wetness Index",
+  "version": "1.0_beta",
+  "acquisition_time": "2024-09-20T00:00:00Z",
+  "spatial_resolution": "40 km (0.125\u00b0)",
+  "temporal_resolution": "3-day composite",
+  "crs": "EPSG:4326 (WGS84)",
+  "bbox": [
+    68.0,
+    5.0,
+    90.0,
+    24.0
+  ],
+  "authentic": true,
+  "generated_at": "2026-09-07T17:43:01.314781+00:00",
+  "extra_notes": {
+    "status": "Official extent excludes Northeast India (>24N, >90E)"
+  }
+}

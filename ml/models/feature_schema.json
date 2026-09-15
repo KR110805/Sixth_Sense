@@ -1,0 +1,179 @@
+{
+  "model_name": "RandomForestClassifier",
+  "model_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "feature_count": 33,
+  "features": [
+    {
+      "index": 0,
+      "name": "Slope_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 1,
+      "name": "Rlf_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 2,
+      "name": "RnSum_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 3,
+      "name": "NDVI_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 4,
+      "name": "area",
+      "dtype": "float64"
+    },
+    {
+      "index": 5,
+      "name": "pga_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 6,
+      "name": "VCv_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 7,
+      "name": "HCv_mean",
+      "dtype": "float64"
+    },
+    {
+      "index": 8,
+      "name": "litho_0",
+      "dtype": "float64"
+    },
+    {
+      "index": 9,
+      "name": "litho_1",
+      "dtype": "float64"
+    },
+    {
+      "index": 10,
+      "name": "litho_2",
+      "dtype": "float64"
+    },
+    {
+      "index": 11,
+      "name": "litho_3",
+      "dtype": "float64"
+    },
+    {
+      "index": 12,
+      "name": "litho_4",
+      "dtype": "float64"
+    },
+    {
+      "index": 13,
+      "name": "litho_5",
+      "dtype": "float64"
+    },
+    {
+      "index": 14,
+      "name": "litho_6",
+      "dtype": "float64"
+    },
+    {
+      "index": 15,
+      "name": "litho_7",
+      "dtype": "float64"
+    },
+    {
+      "index": 16,
+      "name": "litho_8",
+      "dtype": "float64"
+    },
+    {
+      "index": 17,
+      "name": "lcover_11",
+      "dtype": "float64"
+    },
+    {
+      "index": 18,
+      "name": "lcover_14",
+      "dtype": "float64"
+    },
+    {
+      "index": 19,
+      "name": "lcover_20",
+      "dtype": "float64"
+    },
+    {
+      "index": 20,
+      "name": "lcover_30",
+      "dtype": "float64"
+    },
+    {
+      "index": 21,
+      "name": "lcover_40",
+      "dtype": "float64"
+    },
+    {
+      "index": 22,
+      "name": "lcover_50",
+      "dtype": "float64"
+    },
+    {
+      "index": 23,
+      "name": "lcover_60",
+      "dtype": "float64"
+    },
+    {
+      "index": 24,
+      "name": "lcover_70",
+      "dtype": "float64"
+    },
+    {
+      "index": 25,
+      "name": "lcover_100",
+      "dtype": "float64"
+    },
+    {
+      "index": 26,
+      "name": "lcover_110",
+      "dtype": "float64"
+    },
+    {
+      "index": 27,
+      "name": "lcover_120",
+      "dtype": "float64"
+    },
+    {
+      "index": 28,
+      "name": "lcover_130",
+      "dtype": "float64"
+    },
+    {
+      "index": 29,
+      "name": "lcover_140",
+      "dtype": "float64"
+    },
+    {
+      "index": 30,
+      "name": "lcover_190",
+      "dtype": "float64"
+    },
+    {
+      "index": 31,
+      "name": "lcover_200",
+      "dtype": "float64"
+    },
+    {
+      "index": 32,
+      "name": "lcover_210",
+      "dtype": "float64"
+    }
+  ],
+  "target": {
+    "name": "y",
+    "dtype": "int32",
+    "positive_class": 1,
+    "negative_class": 0
+  }
+}

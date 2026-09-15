@@ -1,0 +1,388 @@
+{
+  "phase": "4.4",
+  "experiment_name": "Spatially Safe Feature Engineering",
+  "timestamp": "2026-09-09T07:52:18Z",
+  "dataset": {
+    "source": "India_dataset/India_dataset.gpkg",
+    "layer": "fit lr",
+    "total_samples": 124553,
+    "positive_samples": 3078,
+    "negative_samples": 121475
+  },
+  "original_feature_count": 33,
+  "original_feature_names": [
+    "Slope_mean",
+    "Rlf_mean",
+    "RnSum_mean",
+    "NDVI_mean",
+    "area",
+    "pga_mean",
+    "VCv_mean",
+    "HCv_mean",
+    "litho_0",
+    "litho_1",
+    "litho_2",
+    "litho_3",
+    "litho_4",
+    "litho_5",
+    "litho_6",
+    "litho_7",
+    "litho_8",
+    "lcover_11",
+    "lcover_14",
+    "lcover_20",
+    "lcover_30",
+    "lcover_40",
+    "lcover_50",
+    "lcover_60",
+    "lcover_70",
+    "lcover_100",
+    "lcover_110",
+    "lcover_120",
+    "lcover_130",
+    "lcover_140",
+    "lcover_190",
+    "lcover_200",
+    "lcover_210"
+  ],
+  "derived_features": [
+    {
+      "name": "log1p_area",
+      "formula": "np.log1p(area)",
+      "explanation": "Log-transform of slope unit surface area (m\u00b2). Compresses the heavy right tail (range 0.001\u201333.4 km\u00b2) and reduces the area exposure confounder identified in Phase 4.3.2 (r=+0.1907 with y).",
+      "transformation": "element-wise log1p",
+      "leakage_prevention": "No fitting required. Uses only the sample's own area value."
+    },
+    {
+      "name": "slope_squared",
+      "formula": "Slope_mean ** 2",
+      "explanation": "Quadratic slope term capturing nonlinear acceleration of landslide susceptibility at steep angles. The Mohr-Coulomb failure criterion implies shear stress grows nonlinearly with slope angle.",
+      "transformation": "element-wise square",
+      "leakage_prevention": "No fitting required. Uses only the sample's own slope value."
+    },
+    {
+      "name": "slope_x_ndvi",
+      "formula": "Slope_mean * NDVI_mean",
+      "explanation": "Physically interpretable interaction: steep slopes with low vegetation cover lack root cohesion and canopy interception, making them more susceptible. Phase 4.3.2 showed NDVI has \u03b2=-0.3773 (protective) once slope is controlled.",
+      "transformation": "element-wise multiplication",
+      "leakage_prevention": "No fitting required. Uses only the sample's own values."
+    },
+    {
+      "name": "slope_x_rainfall",
+      "formula": "Slope_mean * RnSum_mean",
+      "explanation": "Physically interpretable interaction: monsoon rainfall on steep slopes increases pore-water pressure, reducing effective normal stress and triggering shallow slides. RnSum_mean alone had a confusing negative \u03b2=-0.1296 due to the wet-but-flat Meghalaya Plateau.",
+      "transformation": "element-wise multiplication",
+      "leakage_prevention": "No fitting required. Uses only the sample's own values."
+    },
+    {
+      "name": "relief_x_slope",
+      "formula": "Rlf_mean * Slope_mean",
+      "explanation": "Combined gravitational potential energy proxy. High relative relief AND steep slope together indicate deep-seated as well as shallow failure mechanisms. Rlf_mean and Slope_mean are correlated (r=+0.8852) but their product captures a different nonlinear signal.",
+      "transformation": "element-wise multiplication",
+      "leakage_prevention": "No fitting required. Uses only the sample's own values."
+    }
+  ],
+  "augmented_feature_count": 38,
+  "augmented_feature_names": [
+    "Slope_mean",
+    "Rlf_mean",
+    "RnSum_mean",
+    "NDVI_mean",
+    "area",
+    "pga_mean",
+    "VCv_mean",
+    "HCv_mean",
+    "litho_0",
+    "litho_1",
+    "litho_2",
+    "litho_3",
+    "litho_4",
+    "litho_5",
+    "litho_6",
+    "litho_7",
+    "litho_8",
+    "lcover_11",
+    "lcover_14",
+    "lcover_20",
+    "lcover_30",
+    "lcover_40",
+    "lcover_50",
+    "lcover_60",
+    "lcover_70",
+    "lcover_100",
+    "lcover_110",
+    "lcover_120",
+    "lcover_130",
+    "lcover_140",
+    "lcover_190",
+    "lcover_200",
+    "lcover_210",
+    "log1p_area",
+    "slope_squared",
+    "slope_x_ndvi",
+    "slope_x_rainfall",
+    "relief_x_slope"
+  ],
+  "spatial_folds": "ml/models/spatial_folds.npy",
+  "n_folds": 5,
+  "random_state": 42,
+  "rf_config": {
+    "n_estimators": 300,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "results": {
+    "RF_baseline_33": {
+      "model_name": "RF_baseline_33",
+      "n_features": 33,
+      "fold_results": [
+        {
+          "fold": 1,
+          "val_samples": 32128,
+          "val_positive": 890,
+          "roc_auc": 0.7967437203751411,
+          "pr_auc": 0.10118047231695404,
+          "brier_score": 0.026010861825237677
+        },
+        {
+          "fold": 2,
+          "val_samples": 26122,
+          "val_positive": 463,
+          "roc_auc": 0.7134671737660497,
+          "pr_auc": 0.048205085094604985,
+          "brier_score": 0.018636292515220018
+        },
+        {
+          "fold": 3,
+          "val_samples": 21024,
+          "val_positive": 908,
+          "roc_auc": 0.7836740462585725,
+          "pr_auc": 0.12995510269298471,
+          "brier_score": 0.03983553957181899
+        },
+        {
+          "fold": 4,
+          "val_samples": 24128,
+          "val_positive": 641,
+          "roc_auc": 0.7184089356165894,
+          "pr_auc": 0.06544035076940367,
+          "brier_score": 0.03640354820586501
+        },
+        {
+          "fold": 5,
+          "val_samples": 21151,
+          "val_positive": 176,
+          "roc_auc": 0.710933876909741,
+          "pr_auc": 0.028641101282530494,
+          "brier_score": 0.009940521903632074
+        }
+      ],
+      "mean_fold_roc_auc": 0.7446455505852188,
+      "oof_roc_auc": 0.7599677748104074,
+      "oof_pr_auc": 0.06937833826378925,
+      "oof_brier_score": 0.026082016295525347,
+      "optimal_threshold": 0.15,
+      "precision": 0.08828772150571458,
+      "recall": 0.27355425601039635,
+      "f1_score": 0.13349187475227903,
+      "confusion_matrix": {
+        "TN": 112780,
+        "FP": 8695,
+        "FN": 2236,
+        "TP": 842
+      }
+    },
+    "RF_engineered": {
+      "model_name": "RF_engineered_38",
+      "n_features": 38,
+      "fold_results": [
+        {
+          "fold": 1,
+          "val_samples": 32128,
+          "val_positive": 890,
+          "roc_auc": 0.780933478455727,
+          "pr_auc": 0.08956832342860069,
+          "brier_score": 0.026290668575697212
+        },
+        {
+          "fold": 2,
+          "val_samples": 26122,
+          "val_positive": 463,
+          "roc_auc": 0.721132965272985,
+          "pr_auc": 0.048892793571163155,
+          "brier_score": 0.01883927468545032
+        },
+        {
+          "fold": 3,
+          "val_samples": 21024,
+          "val_positive": 908,
+          "roc_auc": 0.770158137866454,
+          "pr_auc": 0.11982068392178061,
+          "brier_score": 0.040254356396922035
+        },
+        {
+          "fold": 4,
+          "val_samples": 24128,
+          "val_positive": 641,
+          "roc_auc": 0.7233439854901642,
+          "pr_auc": 0.06395725841567589,
+          "brier_score": 0.03702875635499558
+        },
+        {
+          "fold": 5,
+          "val_samples": 21151,
+          "val_positive": 176,
+          "roc_auc": 0.7097831563549681,
+          "pr_auc": 0.024798450089459686,
+          "brier_score": 0.010256686051092935
+        }
+      ],
+      "mean_fold_roc_auc": 0.7410703446880597,
+      "oof_roc_auc": 0.7525076621412593,
+      "oof_pr_auc": 0.06535811114429257,
+      "oof_brier_score": 0.02644225929702394,
+      "optimal_threshold": 0.12333333333333334,
+      "precision": 0.07480882989467609,
+      "recall": 0.3369070825211176,
+      "f1_score": 0.12243211334120425,
+      "confusion_matrix": {
+        "TN": 108650,
+        "FP": 12825,
+        "FN": 2041,
+        "TP": 1037
+      }
+    },
+    "LR_engineered": {
+      "model_name": "LR_engineered_38",
+      "n_features": 38,
+      "fold_results": [
+        {
+          "fold": 1,
+          "val_samples": 32128,
+          "val_positive": 890,
+          "roc_auc": 0.8389892100589098,
+          "pr_auc": 0.1179168415275731,
+          "brier_score": 0.11311017484627676
+        },
+        {
+          "fold": 2,
+          "val_samples": 26122,
+          "val_positive": 463,
+          "roc_auc": 0.7678072530767164,
+          "pr_auc": 0.06545150293723181,
+          "brier_score": 0.11795381962939198
+        },
+        {
+          "fold": 3,
+          "val_samples": 21024,
+          "val_positive": 908,
+          "roc_auc": 0.8311737955102696,
+          "pr_auc": 0.17856757225143813,
+          "brier_score": 0.33692398432902826
+        },
+        {
+          "fold": 4,
+          "val_samples": 24128,
+          "val_positive": 641,
+          "roc_auc": 0.7592394690806152,
+          "pr_auc": 0.08448414049392564,
+          "brier_score": 0.33954949281162794
+        },
+        {
+          "fold": 5,
+          "val_samples": 21151,
+          "val_positive": 176,
+          "roc_auc": 0.7271459529743202,
+          "pr_auc": 0.023382927964701757,
+          "brier_score": 0.09464181428407413
+        }
+      ],
+      "mean_fold_roc_auc": 0.7848711361401662,
+      "oof_roc_auc": 0.7977452557174037,
+      "oof_pr_auc": 0.10083352739090416,
+      "oof_brier_score": 0.19263367720436325,
+      "optimal_threshold": 0.8412979283301834,
+      "precision": 0.12285906945380984,
+      "recall": 0.29597141000649774,
+      "f1_score": 0.17363956923663396,
+      "confusion_matrix": {
+        "TN": 114971,
+        "FP": 6504,
+        "FN": 2167,
+        "TP": 911
+      }
+    },
+    "LR_baseline_33": {
+      "model_name": "LR_baseline_33",
+      "n_features": 33,
+      "fold_results": [
+        {
+          "fold": 1,
+          "val_samples": 32128,
+          "val_positive": 890,
+          "roc_auc": 0.8310847635154821,
+          "pr_auc": 0.10359860079374178,
+          "brier_score": 0.11953689073444658
+        },
+        {
+          "fold": 2,
+          "val_samples": 26122,
+          "val_positive": 463,
+          "roc_auc": 0.731066621650275,
+          "pr_auc": 0.05763157925246322,
+          "brier_score": 0.1077964148979538
+        },
+        {
+          "fold": 3,
+          "val_samples": 21024,
+          "val_positive": 908,
+          "roc_auc": 0.8239133181730983,
+          "pr_auc": 0.18388366197274894,
+          "brier_score": 0.3209740915330943
+        },
+        {
+          "fold": 4,
+          "val_samples": 24128,
+          "val_positive": 641,
+          "roc_auc": 0.7520580807904688,
+          "pr_auc": 0.0902951400431476,
+          "brier_score": 0.3382091499549276
+        },
+        {
+          "fold": 5,
+          "val_samples": 21151,
+          "val_positive": 176,
+          "roc_auc": 0.6835949181926537,
+          "pr_auc": 0.024506518251038632,
+          "brier_score": 0.08806111240002895
+        }
+      ],
+      "mean_fold_roc_auc": 0.7643435404643956,
+      "oof_roc_auc": 0.7890924566605433,
+      "oof_pr_auc": 0.1020594086844212,
+      "oof_brier_score": 0.1880917315067315,
+      "optimal_threshold": 0.8514496877270564,
+      "precision": 0.11809332951617521,
+      "recall": 0.2680311890838207,
+      "f1_score": 0.16395071542130366,
+      "confusion_matrix": {
+        "TN": 115314,
+        "FP": 6161,
+        "FN": 2253,
+        "TP": 825
+      }
+    }
+  },
+  "comparison": {
+    "rf_baseline_mean_fold_auc": 0.7446455505852188,
+    "rf_engineered_mean_fold_auc": 0.7410703446880597,
+    "rf_delta_mean_fold_auc": -0.003575205897159095,
+    "rf_baseline_pooled_auc": 0.7599677748104074,
+    "rf_engineered_pooled_auc": 0.7525076621412593,
+    "rf_delta_pooled_auc": -0.0074601126691481445,
+    "lr_baseline_mean_fold_auc": 0.7643435404643956,
+    "lr_engineered_mean_fold_auc": 0.7848711361401662,
+    "lr_delta_mean_fold_auc": 0.02052759567577067
+  }
+}

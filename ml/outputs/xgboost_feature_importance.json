@@ -1,0 +1,200 @@
+[
+  {
+    "feature": "Rlf_mean",
+    "gain": 276.89105224609375,
+    "weight": 1410.0,
+    "rank_by_gain": 1
+  },
+  {
+    "feature": "Slope_mean",
+    "gain": 218.83290100097656,
+    "weight": 1175.0,
+    "rank_by_gain": 2
+  },
+  {
+    "feature": "area",
+    "gain": 197.55052185058594,
+    "weight": 1251.0,
+    "rank_by_gain": 3
+  },
+  {
+    "feature": "NDVI_mean",
+    "gain": 118.8302993774414,
+    "weight": 1353.0,
+    "rank_by_gain": 4
+  },
+  {
+    "feature": "pga_mean",
+    "gain": 110.39554595947266,
+    "weight": 714.0,
+    "rank_by_gain": 5
+  },
+  {
+    "feature": "RnSum_mean",
+    "gain": 105.96624755859375,
+    "weight": 1792.0,
+    "rank_by_gain": 6
+  },
+  {
+    "feature": "litho_0",
+    "gain": 97.33202362060547,
+    "weight": 30.0,
+    "rank_by_gain": 7
+  },
+  {
+    "feature": "lcover_14",
+    "gain": 96.90362548828125,
+    "weight": 147.0,
+    "rank_by_gain": 8
+  },
+  {
+    "feature": "litho_7",
+    "gain": 95.65457916259766,
+    "weight": 41.0,
+    "rank_by_gain": 9
+  },
+  {
+    "feature": "lcover_50",
+    "gain": 83.43640899658203,
+    "weight": 283.0,
+    "rank_by_gain": 10
+  },
+  {
+    "feature": "VCv_mean",
+    "gain": 81.38462829589844,
+    "weight": 998.0,
+    "rank_by_gain": 11
+  },
+  {
+    "feature": "lcover_11",
+    "gain": 81.05978393554688,
+    "weight": 79.0,
+    "rank_by_gain": 12
+  },
+  {
+    "feature": "lcover_40",
+    "gain": 77.57087707519531,
+    "weight": 337.0,
+    "rank_by_gain": 13
+  },
+  {
+    "feature": "HCv_mean",
+    "gain": 76.05152893066406,
+    "weight": 952.0,
+    "rank_by_gain": 14
+  },
+  {
+    "feature": "lcover_30",
+    "gain": 75.55329132080078,
+    "weight": 255.0,
+    "rank_by_gain": 15
+  },
+  {
+    "feature": "litho_6",
+    "gain": 74.91954040527344,
+    "weight": 44.0,
+    "rank_by_gain": 16
+  },
+  {
+    "feature": "lcover_60",
+    "gain": 74.77925109863281,
+    "weight": 103.0,
+    "rank_by_gain": 17
+  },
+  {
+    "feature": "lcover_70",
+    "gain": 72.69720458984375,
+    "weight": 178.0,
+    "rank_by_gain": 18
+  },
+  {
+    "feature": "litho_2",
+    "gain": 71.75852966308594,
+    "weight": 30.0,
+    "rank_by_gain": 19
+  },
+  {
+    "feature": "lcover_130",
+    "gain": 70.04692077636719,
+    "weight": 342.0,
+    "rank_by_gain": 20
+  },
+  {
+    "feature": "litho_1",
+    "gain": 69.48995208740234,
+    "weight": 48.0,
+    "rank_by_gain": 21
+  },
+  {
+    "feature": "lcover_100",
+    "gain": 68.86465454101562,
+    "weight": 271.0,
+    "rank_by_gain": 22
+  },
+  {
+    "feature": "lcover_20",
+    "gain": 68.00341796875,
+    "weight": 243.0,
+    "rank_by_gain": 23
+  },
+  {
+    "feature": "litho_8",
+    "gain": 60.460472106933594,
+    "weight": 13.0,
+    "rank_by_gain": 24
+  },
+  {
+    "feature": "lcover_190",
+    "gain": 55.33769989013672,
+    "weight": 2.0,
+    "rank_by_gain": 25
+  },
+  {
+    "feature": "lcover_110",
+    "gain": 54.45919418334961,
+    "weight": 16.0,
+    "rank_by_gain": 26
+  },
+  {
+    "feature": "lcover_120",
+    "gain": 51.315895080566406,
+    "weight": 20.0,
+    "rank_by_gain": 27
+  },
+  {
+    "feature": "lcover_210",
+    "gain": 45.87066650390625,
+    "weight": 7.0,
+    "rank_by_gain": 28
+  },
+  {
+    "feature": "lcover_140",
+    "gain": 44.23293685913086,
+    "weight": 7.0,
+    "rank_by_gain": 29
+  },
+  {
+    "feature": "litho_3",
+    "gain": 0.0,
+    "weight": 0.0,
+    "rank_by_gain": 30
+  },
+  {
+    "feature": "litho_4",
+    "gain": 0.0,
+    "weight": 0.0,
+    "rank_by_gain": 31
+  },
+  {
+    "feature": "litho_5",
+    "gain": 0.0,
+    "weight": 0.0,
+    "rank_by_gain": 32
+  },
+  {
+    "feature": "lcover_200",
+    "gain": 0.0,
+    "weight": 0.0,
+    "rank_by_gain": 33
+  }
+]

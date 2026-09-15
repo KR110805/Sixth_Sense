@@ -1,0 +1,13 @@
+{
+  "source": "India Meteorological Department (IMD) - RMC Guwahati",
+  "district_code": "237",
+  "district_name": "Tawang",
+  "state": "Arunachal Pradesh",
+  "actual_rainfall_mm": 18.0,
+  "normal_rainfall_mm": 15.4,
+  "departure_pct": 16.8,
+  "warning_level": "YELLOW_WATCH",
+  "observed_at": "2024-09-22T08:30:00+05:30",
+  "station": "Tawang AWS",
+  "bulletin_type": "Daily District Rainfall Summary"
+}

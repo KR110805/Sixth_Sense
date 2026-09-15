@@ -1,0 +1,76 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+/lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+.pytest_cache/
+*.pytest_cache/
+
+# Node & Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+frontend/tsconfig.tsbuildinfo
+
+# Ensure frontend/lib is never ignored
+!frontend/lib/
+!frontend/lib/**
+
+# Large Files (>100MB exceeds GitHub push limit)
+ml/models/landslide_random_forest.pkl
+
+# External / Raw duplicate archives
+20783995/
+LandslideAtlas_new_2023.pdf
+India_dataset/
+
+# Database & Persistent Volumes
+postgres_data/
+*.sqlite3
+*.db
+
+# OS / Editor
+.DS_Store
+*/.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# IDE Agent metadata
+.agent/
+.agents/
+skills-lock.json

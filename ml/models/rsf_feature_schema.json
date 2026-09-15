@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.0",
+  "model_name": "RandomForest",
+  "warning_horizon": "3h",
+  "feature_count": 32,
+  "features": [
+    {
+      "name": "rainfall_mm_hr",
+      "source": "Rainfall_mm_hr",
+      "transform": "raw instantaneous rate",
+      "lookback": "0h",
+      "causal": true
+    },
+    {
+      "name": "rainfall_acc_1h",
+      "source": "Rainfall_mm_hr",
+      "transform": "rolling sum (2 steps)",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "rainfall_acc_3h",
+      "source": "Rainfall_mm_hr",
+      "transform": "rolling sum (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "rainfall_acc_6h",
+      "source": "Rainfall_mm_hr",
+      "transform": "rolling sum (12 steps)",
+      "lookback": "6h",
+      "causal": true
+    },
+    {
+      "name": "rainfall_acc_12h",
+      "source": "Rainfall_mm_hr",
+      "transform": "rolling sum (24 steps)",
+      "lookback": "12h",
+      "causal": true
+    },
+    {
+      "name": "rainfall_acc_24h",
+      "source": "Rainfall_mm_hr",
+      "transform": "rolling sum (48 steps)",
+      "lookback": "24h",
+      "causal": true
+    },
+    {
+      "name": "rainfall_diff_30m",
+      "source": "Rainfall_mm_hr",
+      "transform": "backward difference (1 step)",
+      "lookback": "30m",
+      "causal": true
+    },
+    {
+      "name": "rainfall_diff_1h",
+      "source": "Rainfall_mm_hr",
+      "transform": "backward difference (2 steps)",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_kpa",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "raw instantaneous value",
+      "lookback": "0h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_diff_30m",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "backward difference (1 step)",
+      "lookback": "30m",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_diff_1h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "backward difference (2 steps)",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_rate_3h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "rate over past 6 steps / 3h",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_roll_mean_3h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "rolling mean (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_roll_max_3h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "rolling max (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_roll_std_3h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "rolling std (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_roll_mean_6h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "rolling mean (12 steps)",
+      "lookback": "6h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_roll_max_6h",
+      "source": "PorePressure_kPa_K1.7e-04",
+      "transform": "rolling max (12 steps)",
+      "lookback": "6h",
+      "causal": true
+    },
+    {
+      "name": "eff_normal_stress_kpa",
+      "source": "EffNormalStress_kPa_K1.7e-04",
+      "transform": "raw instantaneous value",
+      "lookback": "0h",
+      "causal": true
+    },
+    {
+      "name": "eff_stress_diff_1h",
+      "source": "EffNormalStress_kPa_K1.7e-04",
+      "transform": "backward difference (2 steps)",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "pore_pressure_ratio",
+      "source": "PorePressure / (EffStress + PP)",
+      "transform": "instantaneous stress ratio",
+      "lookback": "0h",
+      "causal": true
+    },
+    {
+      "name": "log_slip_velocity",
+      "source": "SlipVelocity_ms_K1.7e-04",
+      "transform": "log10(max(v, 1e-12))",
+      "lookback": "0h",
+      "causal": true
+    },
+    {
+      "name": "velocity_diff_30m",
+      "source": "log_slip_velocity",
+      "transform": "backward difference (1 step)",
+      "lookback": "30m",
+      "causal": true
+    },
+    {
+      "name": "velocity_diff_1h",
+      "source": "log_slip_velocity",
+      "transform": "backward difference (2 steps)",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "velocity_acceleration",
+      "source": "log_slip_velocity",
+      "transform": "second backward difference",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "velocity_roll_mean_3h",
+      "source": "log_slip_velocity",
+      "transform": "rolling mean (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "velocity_roll_max_3h",
+      "source": "log_slip_velocity",
+      "transform": "rolling max (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "cum_slip_mm",
+      "source": "CumSlip_mm_K1.7e-04",
+      "transform": "raw instantaneous value",
+      "lookback": "0h",
+      "causal": true
+    },
+    {
+      "name": "slip_rate_30m",
+      "source": "CumSlip_mm_K1.7e-04",
+      "transform": "backward difference (1 step)",
+      "lookback": "30m",
+      "causal": true
+    },
+    {
+      "name": "slip_rate_1h",
+      "source": "CumSlip_mm_K1.7e-04",
+      "transform": "backward difference (2 steps)",
+      "lookback": "1h",
+      "causal": true
+    },
+    {
+      "name": "slip_rate_3h",
+      "source": "CumSlip_mm_K1.7e-04",
+      "transform": "backward difference (6 steps)",
+      "lookback": "3h",
+      "causal": true
+    },
+    {
+      "name": "slope_angle_deg",
+      "source": "Failure_Parameters.slope_angle_deg",
+      "transform": "static known parameter",
+      "lookback": "static",
+      "causal": true
+    },
+    {
+      "name": "depth_m",
+      "source": "Failure_Parameters.depth_m",
+      "transform": "static known parameter",
+      "lookback": "static",
+      "causal": true
+    }
+  ],
+  "feature_order": [
+    "rainfall_mm_hr",
+    "rainfall_acc_1h",
+    "rainfall_acc_3h",
+    "rainfall_acc_6h",
+    "rainfall_acc_12h",
+    "rainfall_acc_24h",
+    "rainfall_diff_30m",
+    "rainfall_diff_1h",
+    "pore_pressure_kpa",
+    "pore_pressure_diff_30m",
+    "pore_pressure_diff_1h",
+    "pore_pressure_rate_3h",
+    "pore_pressure_roll_mean_3h",
+    "pore_pressure_roll_max_3h",
+    "pore_pressure_roll_std_3h",
+    "pore_pressure_roll_mean_6h",
+    "pore_pressure_roll_max_6h",
+    "eff_normal_stress_kpa",
+    "eff_stress_diff_1h",
+    "pore_pressure_ratio",
+    "log_slip_velocity",
+    "velocity_diff_30m",
+    "velocity_diff_1h",
+    "velocity_acceleration",
+    "velocity_roll_mean_3h",
+    "velocity_roll_max_3h",
+    "cum_slip_mm",
+    "slip_rate_30m",
+    "slip_rate_1h",
+    "slip_rate_3h",
+    "slope_angle_deg",
+    "depth_m"
+  ],
+  "training_event_ids": [
+    "LS1",
+    "LS10",
+    "LS14",
+    "LS15",
+    "LS17",
+    "LS18",
+    "LS2",
+    "LS3",
+    "LS4",
+    "LS5",
+    "LS9"
+  ],
+  "excluded_columns": [
+    "actual_landslide_date",
+    "modelled_failure_date",
+    "spike_time",
+    "rows_before_spike",
+    "t_peak_PP_date"
+  ],
+  "class_weighting_configuration": "balanced_inverse_prevalence",
+  "provenance": "RSF_RECONSTRUCTED"
+}
