@@ -105,12 +105,24 @@ class SoilAgent(BaseEnvironmentalAgent):
         derived = ["soil_moisture_active"]
         strength = "HIGH" if swi_float > 0.7 else "MEDIUM" if swi_float > 0.4 else "LOW"
 
+        # Determine source status from data provenance
+        raw_prov = soil_data.get("provenance") or soil_data.get("source_status") or soil_data.get("status")
+        if isinstance(raw_prov, dict):
+            raw_prov = raw_prov.get("status") or raw_prov.get("source_status")
+        raw_prov_str = str(raw_prov).upper() if raw_prov else ""
+        if raw_prov_str in ["AUTHENTIC", "RECONSTRUCTED", "SIMULATED", "UNAVAILABLE"]:
+            source_status = raw_prov_str
+        elif context.metadata.get("is_historical_replay"):
+            source_status = "RECONSTRUCTED"
+        else:
+            source_status = "SIMULATED"
+
         return AgentEvidence(
             agent_name=self.name,
             status="AVAILABLE",
             location=location,
             timestamp=datetime.now(timezone.utc),
-            source_status="AUTHENTIC",
+            source_status=source_status,
             observations=observations,
             derived_features=derived,
             signals=[{
@@ -125,8 +137,8 @@ class SoilAgent(BaseEnvironmentalAgent):
             limitations=[],
             provenance={
                 "source": "ISRO MOSDAC SWI",
-                "source_status": "AUTHENTIC",
-                "acquisition": "PORTAL_DOWNLOAD",
+                "source_status": source_status,
+                "acquisition": "PORTAL_DOWNLOAD" if source_status == "AUTHENTIC" else "LOCAL_BENCHMARK_GENERATOR",
                 "dataset": "SMAP Soil Wetness Index",
                 "processing": "geospatial_sampling",
             },

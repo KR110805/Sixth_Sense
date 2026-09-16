@@ -72,21 +72,41 @@ export const AlertDetails: React.FC<{
           )}
         </div>
 
-        {/* Severity Banner */}
-        <div className="p-3 bg-gray-50 border border-gray-200 rounded flex items-center justify-between">
-          <span className="text-[11px] font-mono text-gray-500 uppercase">Warning Level</span>
-          <span
-            className={`px-2 py-0.5 rounded text-[10px] font-mono border font-medium text-gray-400 ${getSeverityStyle(
-              alert.severity
-            )}`}
-          >
-            {alert.severity} HAZARD
-          </span>
-        </div>
+        {/* Two-Phase Alert Banner */}
+        {(alert.severity === "CRITICAL") ? (
+          <div className="p-3 bg-red-50 border-2 border-red-300 rounded space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-red-600 text-[20px] animate-pulse">crisis_alert</span>
+                <span className="text-[12px] font-bold text-red-700 uppercase tracking-wider">Phase 2: HIGH ALERT</span>
+              </div>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white animate-pulse">SIREN ACTIVE</span>
+            </div>
+            <p className="text-[11px] text-red-700 leading-tight">Full escalation protocol active. Physical siren and mobile push notifications dispatched.</p>
+          </div>
+        ) : alert.severity === "HIGH" ? (
+          <div className="p-3 bg-amber-50 border-2 border-amber-300 rounded space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-amber-600 text-[20px]">warning</span>
+                <span className="text-[12px] font-bold text-amber-700 uppercase tracking-wider">Phase 1: WARNING</span>
+              </div>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-mono border font-medium ${getSeverityStyle(alert.severity)}`}>{alert.severity}</span>
+            </div>
+            <p className="text-[11px] text-amber-700 leading-tight">Monitor the situation. Alert dispatched to operations team. Escalation criteria being evaluated.</p>
+          </div>
+        ) : (
+          <div className="p-3 bg-gray-50 border border-gray-200 rounded flex items-center justify-between">
+            <span className="text-[11px] font-mono text-gray-500 uppercase">Warning Level</span>
+            <span className={`px-2 py-0.5 rounded text-[10px] font-mono border font-medium text-gray-400 ${getSeverityStyle(alert.severity)}`}>
+              {alert.severity} HAZARD
+            </span>
+          </div>
+        )}
 
         {/* Escalation Notice */}
         {alert.escalatedFrom && (
-          <div className="p-2.5 bg-red-950/30 border border-red-500/30 rounded text-[11px] font-mono text-red-300 flex items-center gap-2">
+          <div className="p-2.5 bg-red-50 border border-red-200 rounded text-[11px] text-red-700 flex items-center gap-2">
             <ArrowUpRight className="w-4 h-4 text-red-600 shrink-0" />
             <span>Escalated from previous alert: <strong>{alert.escalatedFrom}</strong></span>
           </div>

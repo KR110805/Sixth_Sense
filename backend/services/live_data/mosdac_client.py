@@ -9,8 +9,7 @@ Strict Provenance & Security Rules:
 - Never exposes MOSDAC credentials to the frontend or git.
 - Retrieves credentials solely from server environment variables (MOSDAC_USERNAME, MOSDAC_PASSWORD).
 - If credentials are not configured or remote portal is in session-restricted mode,
-  transparently falls back to local authentic archived granules with explicit status:
-  'AUTHENTIC (Cached Portal Archive)' and records actual observation timestamp and latency.
+  returns locally generated benchmark granules only as SIMULATED, with an explicit reason.
 - Never fabricates simulated data as authentic.
 """
 
@@ -56,7 +55,7 @@ class MOSDACClient:
                 break
 
     def get_latest_granule_info(self) -> Optional[Dict[str, Any]]:
-        """Scans local authentic GSMaP archive for the latest recorded granule."""
+        """Scans the local GSMaP fixture/archive directory for the latest granule."""
         h5_files = sorted(glob.glob(os.path.join(self.raw_dir, "GSMAP_ISRO_*.h5")))
         if not h5_files:
             return None
@@ -84,8 +83,8 @@ class MOSDACClient:
 
     async def get_rainfall_observation(self, location: str) -> Dict[str, Any]:
         """
-        Retrieves authentic near-real-time rainfall rate (mm/hr) for the target location.
-        Enforces strict authenticity and provenance metadata.
+        Retrieves a rainfall rate only when a readable local granule is available.
+        Repository fixtures are generated benchmarks and therefore SIMULATED.
         """
         loc_key = location.lower().strip()
         coords = self.PILOT_COORDINATES.get(loc_key)
@@ -133,7 +132,17 @@ class MOSDACClient:
                     lon_idx = int(np.argmin(np.abs(lons - coords["lon"])))
                     rain_rate = float(data[lat_idx, lon_idx])
                     if np.isnan(rain_rate) or rain_rate < 0:
-                        rain_rate = 0.0
+                        return {
+                            "source": "local_benchmark_generator",
+                            "dataset": self.DATASET_ID,
+                            "status": "UNAVAILABLE",
+                            "provenance": "UNAVAILABLE",
+                            "reason": "Latest local rainfall granule contains an invalid/no-data cell; it is not a zero-rain observation.",
+                            "observed_at": granule["observed_at"],
+                            "retrieved_at": now.isoformat(),
+                            "latency_seconds": None,
+                            "latency_label": "Unavailable",
+                        }
 
                 observed_dt = datetime.fromisoformat(granule["observed_at"])
                 latency_sec = max(0, int((now - observed_dt).total_seconds()))
@@ -145,11 +154,12 @@ class MOSDACClient:
                     latency_label = f"Archive Granule ({latency_sec // 3600}h latency)"
 
                 return {
-                    "source": "MOSDAC",
+                    "source": "local_benchmark_generator",
                     "dataset": self.DATASET_ID,
-                    "product_name": "GSMaP_ISRO Rain (Near-Real-Time)",
-                    "status": "AUTHENTIC (LOCAL BENCHMARK)" if not has_credentials else "AUTHENTIC",
-                    "provenance": "AUTHENTIC (LOCAL BENCHMARK)" if not has_credentials else "AUTHENTIC (MOSDAC DOWNLOAD)",
+                    "product_name": "GSMaP_ISRO-format rainfall benchmark",
+                    "status": "SIMULATED",
+                    "provenance": "SIMULATED",
+                    "reason": "Generated benchmark values; not directly acquired from MOSDAC.",
                     "official_download_service": "ISRO MOSDAC Data Download API (OpenID Connect SSO)",
                     "internal_api_service": "FastAPI Services Layer (backend.services.live_data.mosdac_client)",
                     "location": coords["name"],
@@ -162,7 +172,7 @@ class MOSDACClient:
                     "retrieved_at": now.isoformat(),
                     "latency_seconds": latency_sec,
                     "latency_label": latency_label,
-                    "gauge_corrected": True,
+                    "gauge_corrected": None,
                     "granule_file": granule["filename"],
                 }
             except Exception as e:
@@ -171,7 +181,7 @@ class MOSDACClient:
                     "dataset": self.DATASET_ID,
                     "status": "UNAVAILABLE",
                     "provenance": "UNAVAILABLE",
-                    "reason": f"Error reading authentic HDF5 granule: {str(e)}",
+                    "reason": f"Error reading local HDF5 granule: {str(e)}",
                     "observed_at": None,
                     "retrieved_at": now.isoformat(),
                     "latency_seconds": None,

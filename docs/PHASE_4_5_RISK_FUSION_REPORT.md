@@ -99,7 +99,7 @@ When two sources disagree significantly, the system flags contradictions:
   "rsf_early_warning": {
     "warning_score": 75.0,
     "model_probability": 0.8,
-    "provenance": "RSF_RECONSTRUCTED"
+    "provenance": "RECONSTRUCTED"
   },
   "environmental": {
     "rainfall_1h_mm": 35.0,
@@ -118,7 +118,7 @@ When two sources disagree significantly, the system flags contradictions:
   "risk_level": "HIGH",
   "evidence_contributions": [
     {"source": "susceptibility", "raw_score": 65.0, "weight": 0.3, "active_weight": 0.3, "weighted_contribution": 19.5, "available": true},
-    {"source": "rsf_early_warning", "raw_score": 75.0, "weight": 0.4, "active_weight": 0.4, "weighted_contribution": 30.0, "available": true, "provenance": "RSF_RECONSTRUCTED"},
+    {"source": "rsf_early_warning", "raw_score": 75.0, "weight": 0.4, "active_weight": 0.4, "weighted_contribution": 30.0, "available": true, "provenance": "RECONSTRUCTED"},
     {"source": "environmental", "raw_score": 53.33, "weight": 0.3, "active_weight": 0.3, "weighted_contribution": 16.0, "available": true}
   ],
   "conflicts": [],
@@ -141,7 +141,7 @@ When two sources disagree significantly, the system flags contradictions:
 1. ✅ `risk_engine.py` — NOT modified (verified by test_18)
 2. ✅ `POST /api/v1/ml/susceptibility` — NOT modified
 3. ✅ `POST /api/v1/ml/rsf-early-warning` — NOT modified
-4. ✅ RSF provenance tag `RSF_RECONSTRUCTED` preserved in responses
+4. ✅ RSF provenance state `RECONSTRUCTED` preserved in responses
 5. ✅ Final score called `risk_score`, never `probability`
 6. ✅ Missing data reduces completeness, NOT risk score
 

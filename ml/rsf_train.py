@@ -468,7 +468,7 @@ def train_and_save_final_model(full_df, best_horizon="3h", best_model_name="Rand
         "training_events": sorted(full_df["event_id"].unique().tolist()),
         "total_training_samples": len(full_df),
         "positive_samples": int((y == 1).sum()),
-        "provenance": "RSF_RECONSTRUCTED",
+        "provenance": "RECONSTRUCTED",
     }
 
     model_path = MODELS_DIR / "rsf_early_warning_model.pkl"
@@ -487,7 +487,7 @@ def train_and_save_final_model(full_df, best_horizon="3h", best_model_name="Rand
         "training_event_ids": sorted(full_df["event_id"].unique().tolist()),
         "excluded_columns": ["actual_landslide_date", "modelled_failure_date", "spike_time", "rows_before_spike", "t_peak_PP_date"],
         "class_weighting_configuration": "balanced_inverse_prevalence",
-        "provenance": "RSF_RECONSTRUCTED",
+        "provenance": "RECONSTRUCTED",
     }
 
     schema_path = MODELS_DIR / "rsf_feature_schema.json"
@@ -506,7 +506,7 @@ def generate_reports(results, importance_data, full_df):
         "",
         f"**Date**: `{datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}`  ",
         "**Project**: SIH26001 — AI-Based Early Warning and Landslide Risk Monitoring System in NER  ",
-        "**Provenance**: `RSF_RECONSTRUCTED` (Physical rate-and-state friction landslide failure simulations)  ",
+        "**Provenance**: `RECONSTRUCTED` (Physical rate-and-state friction landslide failure sequences)  ",
         "",
         "---",
         "",
@@ -566,7 +566,7 @@ def generate_reports(results, importance_data, full_df):
         "   - The dataset comprises **11 unique simulated failure events** from physical rate-and-state friction reconstructions.",
         "   - Because 11 physical events constitute a small empirical sample size, this model cannot claim complete generalization across all geological domains of Northeast India.",
         "   - **The operational Risk Engine (`backend/services/risk_engine.py`) remains the deterministic primary baseline.**",
-        "   - All predictions are labeled `provenance: 'RSF_RECONSTRUCTED'`, and probability outputs are termed **model probability estimates** rather than calibrated probabilities.",
+        "   - All predictions are labeled `provenance: 'RECONSTRUCTED'` and remain separate from the fused risk score.",
     ])
 
     with open(DOCS_DIR / "RSF_TRAINING_REPORT.md", "w") as f:

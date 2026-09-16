@@ -17,6 +17,12 @@ from .types import (
 )
 from .quality import DataQualityEvaluator
 
+PILOT_COORDS = {
+    "guwahati": (26.1445, 91.7362),
+    "shillong": (25.5788, 91.8933),
+    "tawang": (27.5861, 91.8694),
+}
+
 try:
     from schemas.alert import AlertPayload
     from services.alert_service import alert_service
@@ -86,20 +92,22 @@ class RiskModelEngine:
         active_factors = []
         active_weight_sum = 0.0
 
-        # Terrain (always available via CartoDEM)
-        w_terrain = cls.WEIGHTS["terrain_susceptibility"]
-        active_factors.append(("terrain", c_terrain, w_terrain))
-        active_weight_sum += w_terrain
+        # Terrain baseline is included when present. It is not assumed authentic;
+        # its provenance travels with the assessment.
+        if c_terrain is not None:
+            w_terrain = cls.WEIGHTS["terrain_susceptibility"]
+            active_factors.append(("terrain", c_terrain, w_terrain))
+            active_weight_sum += w_terrain
 
-        # Rainfall (available via GSMaP)
-        w_rain = cls.WEIGHTS["rainfall_anomaly"]
-        active_factors.append(("rainfall", c_rain, w_rain))
-        active_weight_sum += w_rain
+        if c_rain is not None:
+            w_rain = cls.WEIGHTS["rainfall_anomaly"]
+            active_factors.append(("rainfall", c_rain, w_rain))
+            active_weight_sum += w_rain
 
-        # Ground movement / Geotechnical (available via sensor)
-        w_ground = cls.WEIGHTS["ground_movement_anomaly"]
-        active_factors.append(("ground", c_ground, w_ground))
-        active_weight_sum += w_ground
+        if c_ground is not None:
+            w_ground = cls.WEIGHTS["ground_movement_anomaly"]
+            active_factors.append(("ground", c_ground, w_ground))
+            active_weight_sum += w_ground
 
         # Soil Wetness (optional: only included if validly available)
         if c_soil is not None and fused.soil.soil_status != "UNAVAILABLE":
@@ -149,8 +157,9 @@ class RiskModelEngine:
             return "LOW"
 
         # 1. Terrain
-        p_terrain = round((c_terrain * w_terrain / active_weight_sum) * 100.0, 1)
-        factors.append(
+        if c_terrain is not None:
+            p_terrain = round((c_terrain * w_terrain / active_weight_sum) * 100.0, 1)
+            factors.append(
             ContributingFactor(
                 name="Terrain Morphometry & Slope Susceptibility",
                 score_contribution=round(c_terrain * 30.0, 1),
@@ -158,32 +167,38 @@ class RiskModelEngine:
                 severity=factor_sev(c_terrain),
                 description=f"Slope: {fused.terrain.slope_deg:.1f}°, Elevation: {fused.terrain.elevation_m:.0f}m, Curvature: {fused.terrain.curvature:.4f}",
             )
-        )
+            )
 
         # 2. Rainfall
-        p_rain = round((c_rain * w_rain / active_weight_sum) * 100.0, 1)
-        rain_24h_str = f"{fused.rainfall.rainfall_24h_mm:.1f} mm" if fused.rainfall.rainfall_24h_mm is not None else "N/A"
-        factors.append(
+        if c_rain is not None:
+            p_rain = round((c_rain * w_rain / active_weight_sum) * 100.0, 1)
+            rain_24h_str = f"{fused.rainfall.rainfall_24h_mm:.1f} mm" if fused.rainfall.rainfall_24h_mm is not None else "N/A"
+            rain_1h_str = f"{fused.rainfall.rainfall_1h_mm:.1f} mm/hr" if fused.rainfall.rainfall_1h_mm is not None else "N/A"
+            factors.append(
             ContributingFactor(
                 name="Precipitation & Antecedent Accumulation",
                 score_contribution=round(c_rain * 25.0, 1),
                 weight_pct=p_rain,
                 severity=factor_sev(c_rain),
-                description=f"1h Rate: {fused.rainfall.rainfall_1h_mm:.1f} mm/hr, 24h Accum: {rain_24h_str}, Trend: {fused.rainfall.intensity_trend}",
+                description=f"1h Rate: {rain_1h_str}, 24h Accum: {rain_24h_str}, Trend: {fused.rainfall.intensity_trend}",
             )
-        )
+            )
 
         # 3. Ground Kinematics
-        p_ground = round((c_ground * w_ground / active_weight_sum) * 100.0, 1)
-        factors.append(
+        if c_ground is not None:
+            p_ground = round((c_ground * w_ground / active_weight_sum) * 100.0, 1)
+            movement = f"{fused.ground.movement_mm:.1f} mm" if fused.ground.movement_mm is not None else "N/A"
+            tilt = f"{fused.ground.tilt_deg:.1f}°" if fused.ground.tilt_deg is not None else "N/A"
+            pore = f"{fused.ground.pore_pressure_kpa:.1f} kPa" if fused.ground.pore_pressure_kpa is not None else "N/A"
+            factors.append(
             ContributingFactor(
                 name="Geotechnical Movement & Pore Pressure",
                 score_contribution=round(c_ground * 15.0, 1),
                 weight_pct=p_ground,
                 severity=factor_sev(c_ground),
-                description=f"Displacement: {fused.ground.movement_mm:.1f} mm, Tilt: {fused.ground.tilt_deg:.1f}°, Pore Pressure: {fused.ground.pore_pressure_kpa:.1f} kPa",
+                description=f"Displacement: {movement}, Tilt: {tilt}, Pore Pressure: {pore}",
             )
-        )
+            )
 
         # 4. Soil Wetness (if active)
         if c_soil is not None and fused.soil.soil_status != "UNAVAILABLE":
@@ -202,31 +217,52 @@ class RiskModelEngine:
         factors.sort(key=lambda f: f.score_contribution, reverse=True)
 
         # Generate Transparent Explanation
+        primary_driver = factors[0].name if factors else "No available evidence"
+        primary_weight = factors[0].weight_pct if factors else 0.0
         explanation = (
             f"Prototype risk assessment score of {risk_score}/100 ({risk_level}) derived deterministically. "
-            f"Primary hazard driver: {factors[0].name} ({factors[0].weight_pct}% contribution). "
+            f"Primary hazard driver: {primary_driver} ({primary_weight}% contribution). "
             f"Data completeness: {fused.data_quality.completeness_pct}%. "
             f"Note: This score is a risk assessment index, not an operational landslide probability."
         )
 
-        # Dispatch alert if configured and severity is HIGH or CRITICAL
-        if dispatch_alerts and risk_level in ["CRITICAL", "HIGH"]:
-            alert_id = f"ALERT-RISK-{fused.location.upper()}-{int(datetime.now(timezone.utc).timestamp())}"
-            payload = AlertPayload(
-                alert_id=alert_id,
-                severity=risk_level,
-                risk_score=risk_score,
-                message=f"Elevated Landslide Risk ({risk_score}/100) at {fused.location.upper()}: {factors[0].name}",
-                timestamp=fused.timestamp.isoformat(),
-                source="risk_intelligence_foundation",
-                location={"name": fused.location, "latitude": 0.0, "longitude": 0.0},
-                affected_infrastructure=["Regional pilot corridor", "Surrounding slopes"],
-                recommended_response=(
-                    "EVACUATION_STANDBY / HIGH_ALERT" if risk_level == "CRITICAL" else "MONITORING_INTENSIFICATION / WARNING"
-                ),
-            )
+        # Dispatch alert through authoritative AlertDecisionService if configured
+        coordinates = PILOT_COORDS.get(fused.location.lower().strip())
+        if dispatch_alerts and coordinates is not None:
             try:
-                alert_service.dispatch_alert(payload)
+                from services.alert_decision_service import alert_decision_service
+                from schemas.risk_fusion import FusionResponse, EvidenceContribution, DataQualityReport
+                ev_contribs = [
+                    EvidenceContribution(
+                        source=f.name,
+                        raw_score=f.score_contribution,
+                        weight=f.weight_pct / 100.0,
+                        active_weight=f.weight_pct / 100.0,
+                        weighted_contribution=f.score_contribution,
+                        available=True,
+                        provenance=None,
+                    )
+                    for f in factors
+                ]
+                fusion_rep = FusionResponse(
+                    location=fused.location,
+                    timestamp=fused.timestamp,
+                    risk_score=float(risk_score),
+                    risk_level=risk_level,
+                    evidence_contributions=ev_contribs,
+                    conflicts=[],
+                    data_quality=DataQualityReport(
+                        sources_present=len(active_factors),
+                        evidence_completeness=fused.data_quality.completeness_pct / 100.0,
+                        missing_sources=fused.data_quality.missing_features,
+                        environmental_fields_present=len(active_factors),
+                        quality_tier="FULL" if fused.data_quality.completeness_pct >= 80 else "DEGRADED",
+                    ),
+                    explanation=explanation,
+                    operational_recommendation="",
+                    model_version=cls.MODEL_VERSION,
+                )
+                alert_decision_service.evaluate_fusion(fusion_rep)
             except Exception:
                 pass
 

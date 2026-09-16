@@ -1,7 +1,7 @@
 """
 SIH26001 - Phase 4.3: Specialized Terrain Analytical Agent
-Evaluates digital elevation morphometry (slope, aspect, curvature) derived from
-Bhuvan CartoDEM 30m rasters without claiming deterministic certainty.
+Evaluates digital elevation morphometry (slope, aspect, curvature) from the
+available terrain baseline without claiming an official-source download.
 """
 
 from datetime import datetime, timezone
@@ -12,8 +12,7 @@ from .schemas import AgentEvidence, AgentContext
 
 class TerrainAgent(BaseEnvironmentalAgent):
     """
-    Specialized evidence-analysis agent evaluating topography, slope susceptibility,
-    and morphometric gradients from ISRO NRSC CartoDEM 30m data.
+    Specialized evidence-analysis agent evaluating topography and slope susceptibility.
     """
 
     # Documented baseline pilot coordinates and physical morphometry
@@ -41,8 +40,8 @@ class TerrainAgent(BaseEnvironmentalAgent):
 
         # 1. Observations
         observations = [
-            {"parameter": "slope_angle", "value": round(slope, 1), "units": "degrees (°)", "source": "ISRO CartoDEM (30m)"},
-            {"parameter": "elevation", "value": round(elevation, 1), "units": "meters (m ASL)", "source": "ISRO CartoDEM (30m)"},
+            {"parameter": "slope_angle", "value": round(slope, 1), "units": "degrees (°)", "source": "Local terrain benchmark"},
+            {"parameter": "elevation", "value": round(elevation, 1), "units": "meters (m ASL)", "source": "Local terrain benchmark"},
             {"parameter": "profile_curvature", "value": round(curvature, 5), "units": "m^-1", "source": "Zevenbergen-Thorne Derivative"},
             {"parameter": "aspect_azimuth", "value": round(aspect, 1), "units": "degrees azimuth", "source": "ISRO CartoDEM (30m)"},
         ]
@@ -97,7 +96,7 @@ class TerrainAgent(BaseEnvironmentalAgent):
             status="AVAILABLE",
             location=location,
             timestamp=datetime.now(timezone.utc),
-            source_status="AUTHENTIC",
+            source_status="SIMULATED",
             observations=observations,
             derived_features=derived_features,
             signals=signals,
@@ -105,10 +104,10 @@ class TerrainAgent(BaseEnvironmentalAgent):
             data_completeness=100.0,
             limitations=limitations,
             provenance={
-                "source": "ISRO Bhuvan CartoDEM 30m (NRSC V3 R1)",
-                "source_status": "AUTHENTIC",
-                "acquisition": "LOCAL SUBSET",
+                "source": "local_benchmark_generator",
+                "source_status": "SIMULATED",
+                "acquisition": "LOCAL_BENCHMARK_BASELINE",
                 "dataset": f"CartoDEM Version-3 R1 (Tile N{int(context.metadata.get('lat', 26))}E091)",
-                "processing": "3x3 Zevenbergen-Thorne polynomial finite-difference operator",
+                "processing": "3x3 Zevenbergen-Thorne polynomial finite-difference operator; benchmark source is not an official download",
             },
         )

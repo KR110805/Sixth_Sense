@@ -124,7 +124,15 @@ class AlertDecisionService:
 
         loc_key = fusion.location.lower().strip()
         loc_name = loc_key.capitalize()
-        lat, lon = PILOT_COORDS.get(loc_key, (0.0, 0.0))
+        coordinates = PILOT_COORDS.get(loc_key)
+        if coordinates is None:
+            return AlertEvaluationResponse(
+                decision="NO_ALERT",
+                reason=f"Coordinates are UNAVAILABLE for monitored location '{fusion.location}'; alert was not created.",
+                severity=None,
+                alert=None,
+            )
+        lat, lon = coordinates
         infra = PILOT_INFRASTRUCTURE.get(loc_key, ["Local arterial transport corridor", "Monitored slope sector"])
 
         severity = fusion.risk_level.upper() if fusion.risk_level else "LOW"

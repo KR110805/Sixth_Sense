@@ -27,12 +27,12 @@ class RainfallAgent(BaseEnvironmentalAgent):
         if not rain_data and context.environmental_record:
             env = context.environmental_record
             rain_data = {
-                "rainfall_1h_mm": env.get("rainfall_1h_mm", 0.0),
-                "rainfall_24h_mm": env.get("rainfall_24h_mm", 0.0),
-                "rainfall_72h_mm": env.get("rainfall_72h_mm", 0.0),
+                "rainfall_1h_mm": env.get("rainfall_1h_mm"),
+                "rainfall_24h_mm": env.get("rainfall_24h_mm"),
+                "rainfall_72h_mm": env.get("rainfall_72h_mm"),
                 "intensity_trend": env.get("rainfall_trend", "STEADY"),
-                "anomaly_score": env.get("rainfall_anomaly_score", 0.0),
-                "provenance": env.get("rainfall_provenance", "AUTHENTIC"),
+                "anomaly_score": env.get("rainfall_anomaly_score"),
+                "provenance": env.get("rainfall_provenance", "UNAVAILABLE"),
             }
 
         if not rain_data:
@@ -43,39 +43,46 @@ class RainfallAgent(BaseEnvironmentalAgent):
                 reason="No rainfall telemetry or observation records found for location.",
             )
 
-        r1h = float(rain_data.get("rainfall_1h_mm") or 0.0)
-        r3h = float(rain_data.get("rainfall_3h_mm") or (r1h * 2.5))
-        r6h = round(r1h * 4.8, 1)  # Empirical 6h progression estimate if not explicitly recorded
-        r24h = float(rain_data.get("rainfall_24h_mm") or (r1h * 12.0))
-        r72h = float(rain_data.get("rainfall_72h_mm") or (r24h * 1.8))
+        r1h = rain_data.get("rainfall_1h_mm")
+        r3h = rain_data.get("rainfall_3h_mm")
+        r6h = rain_data.get("rainfall_6h_mm")
+        r24h = rain_data.get("rainfall_24h_mm")
+        r72h = rain_data.get("rainfall_72h_mm")
+        if all(value is None for value in (r1h, r3h, r6h, r24h, r72h)):
+            return self.build_empty_evidence(
+                location=location,
+                status="UNAVAILABLE",
+                source_status="UNAVAILABLE",
+                reason="Rainfall record contains no measured values; no hourly or accumulation values were inferred.",
+            )
         trend = str(rain_data.get("intensity_trend", "STEADY")).upper()
-        anomaly_score = float(rain_data.get("anomaly_score", 0.0))
+        anomaly_score = rain_data.get("anomaly_score")
 
         # 1. Observations
         observations = [
-            {"parameter": "1h_rainfall_intensity", "value": round(r1h, 2), "units": "mm/hr", "source": "IMD / GSMaP"},
-            {"parameter": "3h_accumulation", "value": round(r3h, 2), "units": "mm", "source": "GSMaP Rolling Sum"},
-            {"parameter": "6h_accumulation", "value": round(r6h, 2), "units": "mm", "source": "GSMaP Multi-Hour Aggregation"},
-            {"parameter": "24h_cumulative_precipitation", "value": round(r24h, 2), "units": "mm", "source": "IMD Daily Bulletin / GSMaP"},
-            {"parameter": "72h_antecedent_precipitation", "value": round(r72h, 2), "units": "mm", "source": "GSMaP Multi-Day Infiltration"},
+            {"parameter": "1h_rainfall_intensity", "value": round(r1h, 2) if r1h is not None else None, "units": "mm/hr", "source": "IMD / GSMaP"},
+            {"parameter": "3h_accumulation", "value": round(r3h, 2) if r3h is not None else None, "units": "mm", "source": "GSMaP Rolling Sum"},
+            {"parameter": "6h_accumulation", "value": round(r6h, 2) if r6h is not None else None, "units": "mm", "source": "GSMaP Multi-Hour Aggregation"},
+            {"parameter": "24h_cumulative_precipitation", "value": round(r24h, 2) if r24h is not None else None, "units": "mm", "source": "IMD Daily Bulletin / GSMaP"},
+            {"parameter": "72h_antecedent_precipitation", "value": round(r72h, 2) if r72h is not None else None, "units": "mm", "source": "GSMaP Multi-Day Infiltration"},
             {"parameter": "precipitation_trend", "value": trend, "units": "categorical", "source": "Trend Engine"},
         ]
 
         # 2. Derived Features
         derived_features = []
-        if r1h >= 35.0:
+        if r1h is not None and r1h >= 35.0:
             derived_features.append("extreme_cloudburst_rate")
-        elif r1h >= 15.0:
+        elif r1h is not None and r1h >= 15.0:
             derived_features.append("high_short_term_intensity")
-        elif r1h > 0.0:
+        elif r1h is not None and r1h > 0.0:
             derived_features.append("low_to_moderate_precipitation")
 
-        if r24h >= 150.0:
+        if r24h is not None and r24h >= 150.0:
             derived_features.append("severe_24h_overburden_saturation")
-        elif r24h >= 80.0:
+        elif r24h is not None and r24h >= 80.0:
             derived_features.append("elevated_24h_accumulation")
 
-        if r72h >= 250.0:
+        if r72h is not None and r72h >= 250.0:
             derived_features.append("sustained_72h_antecedent_infiltration")
 
         if trend == "ACCELERATING":
@@ -85,18 +92,18 @@ class RainfallAgent(BaseEnvironmentalAgent):
 
         # 3. Signals & Evidence Strength
         signals = []
-        if r1h >= 20.0 or r24h >= 120.0 or (r1h >= 10.0 and r24h >= 70.0):
+        if (r1h is not None and r1h >= 20.0) or (r24h is not None and r24h >= 120.0) or (r1h is not None and r24h is not None and r1h >= 10.0 and r24h >= 70.0):
             evidence_strength = "HIGH"
             signal_desc = f"Heavy precipitation detected: {r1h:.1f} mm/hr with {r24h:.1f} mm 24h accumulation."
-        elif r1h >= 5.0 or r24h >= 35.0:
+        elif (r1h is not None and r1h >= 5.0) or (r24h is not None and r24h >= 35.0):
             evidence_strength = "MEDIUM"
             signal_desc = f"Moderate rainfall observed: {r1h:.1f} mm/hr, {r24h:.1f} mm 24h accumulation."
-        elif r1h > 0.0 or r24h > 0.0:
+        elif (r1h is not None and r1h > 0.0) or (r24h is not None and r24h > 0.0):
             evidence_strength = "LOW"
             signal_desc = f"Light rainfall recorded: {r1h:.1f} mm/hr, {r24h:.1f} mm 24h accumulation."
         else:
             evidence_strength = "NONE"
-            signal_desc = "No rainfall recorded in current observation window."
+            signal_desc = "Measured rainfall is zero in the available observation window."
 
         signals.append({
             "name": "Rainfall Hazard Forcing",
@@ -111,11 +118,15 @@ class RainfallAgent(BaseEnvironmentalAgent):
             "No localized empirical rainfall threshold configured; evaluated as relative physical precipitation index."
         ]
 
-        source_status = rain_data.get("provenance", "AUTHENTIC")
+        source_status = rain_data.get("provenance", "UNAVAILABLE")
         if "SIMULAT" in source_status.upper():
             source_status = "SIMULATED"
-        elif "CACHED" in source_status.upper() or "BENCHMARK" in source_status.upper() or "AUTHENTIC" in source_status.upper():
+        elif "RECONSTRUCT" in source_status.upper():
+            source_status = "RECONSTRUCTED"
+        elif "AUTHENTIC" in source_status.upper():
             source_status = "AUTHENTIC"
+        else:
+            source_status = "UNAVAILABLE"
 
         return AgentEvidence(
             agent_name=self.name,
@@ -127,7 +138,7 @@ class RainfallAgent(BaseEnvironmentalAgent):
             derived_features=derived_features,
             signals=signals,
             evidence_strength=evidence_strength,
-            data_completeness=100.0,
+            data_completeness=round(100.0 * sum(value is not None for value in (r1h, r3h, r6h, r24h, r72h)) / 5, 1),
             limitations=limitations,
             provenance={
                 "source": "IMD AWS & ISRO MOSDAC GSMaP",

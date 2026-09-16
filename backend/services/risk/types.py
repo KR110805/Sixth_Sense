@@ -14,18 +14,18 @@ class TerrainMetrics(BaseModel):
     curvature: float
     aspect_deg: Optional[float] = None
     susceptibility_score: float = Field(..., ge=0.0, le=1.0)
-    provenance: str = "AUTHENTIC"
+    provenance: str = "RECONSTRUCTED"
 
 
 class RainfallMetrics(BaseModel):
-    rainfall_1h_mm: float
+    rainfall_1h_mm: Optional[float] = None
     rainfall_3h_mm: Optional[float] = None
     rainfall_24h_mm: Optional[float] = None
     rainfall_72h_mm: Optional[float] = None
-    anomaly_score: float = Field(..., ge=0.0, le=1.0)
+    anomaly_score: Optional[float] = Field(None, ge=0.0, le=1.0)
     intensity_trend: str = "STEADY"
     missing_data_indicator: bool = False
-    provenance: str = "AUTHENTIC"
+    provenance: str = "UNAVAILABLE"
 
 
 class SoilMetrics(BaseModel):
@@ -36,12 +36,14 @@ class SoilMetrics(BaseModel):
 
 
 class GroundMetrics(BaseModel):
-    movement_mm: float
-    vibration_g: float
-    tilt_deg: float
-    pore_pressure_kpa: float
-    anomaly_score: float = Field(..., ge=0.0, le=1.0)
-    provenance: str = "SIMULATED"
+    movement_mm: Optional[float] = None
+    vibration_g: Optional[float] = None
+    tilt_deg: Optional[float] = None
+    pore_pressure_kpa: Optional[float] = None
+    anomaly_score: Optional[float] = Field(None, ge=0.0, le=1.0)
+    status: str = "UNAVAILABLE"
+    reason: Optional[str] = None
+    provenance: str = "UNAVAILABLE"
 
 
 class SatelliteMetrics(BaseModel):

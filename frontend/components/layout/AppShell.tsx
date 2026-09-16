@@ -9,7 +9,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background text-text-primary antialiased font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-canvas-bg text-stitch-text-primary antialiased font-sans">
       {/* Desktop Sidebar */}
       <div className="hidden md:flex h-full shrink-0">
         <Sidebar />
@@ -22,16 +22,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             className="absolute inset-0 bg-black/30"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-56 h-full bg-white shadow-md z-10">
+          <div className="relative w-[240px] h-full bg-white shadow-md z-10">
             <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
           </div>
         </div>
       )}
 
-      {/* Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      {/* Main Operational Shell */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-canvas-bg">
         <TopBar onToggleMobile={() => setMobileMenuOpen((prev) => !prev)} />
-        <main className="flex-1 overflow-y-auto bg-background p-4 sm:p-5 lg:p-6">
+        <main className="flex-1 overflow-y-auto bg-canvas-bg p-6">
           {children}
         </main>
       </div>

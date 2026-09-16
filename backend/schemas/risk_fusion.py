@@ -36,7 +36,7 @@ class RSFEarlyWarningInput(BaseModel):
         description="RSF model probability estimate [0, 1]"
     )
     risk_level: Optional[str] = Field(None, description="Upstream RSF risk tier")
-    provenance: str = Field("RSF_RECONSTRUCTED", description="RSF data provenance tag")
+    provenance: str = Field("RECONSTRUCTED", description="RSF data provenance tag")
 
 
 class EnvironmentalInput(BaseModel):

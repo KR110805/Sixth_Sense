@@ -99,7 +99,7 @@ class FeatureFusionEngine:
         latest_sensor = sensor_history[0] if sensor_history else None
 
         # -------------------------------------------------------------
-        # Component A: Terrain Metrics (Authentic Bhuvan CartoDEM 30m)
+        # Component A: Terrain Metrics (reconstructed local benchmark baseline)
         # -------------------------------------------------------------
         slope = env_record.slope_deg if env_record and env_record.slope_deg is not None else site_meta["slope_deg"]
         elevation = env_record.elevation_m if env_record and env_record.elevation_m is not None else site_meta["elevation_m"]
@@ -118,13 +118,13 @@ class FeatureFusionEngine:
             curvature=curvature,
             aspect_deg=aspect,
             susceptibility_score=susceptibility_val,
-            provenance="AUTHENTIC (Bhuvan CartoDEM 30m)",
+            provenance="RECONSTRUCTED",
         )
 
         # -------------------------------------------------------------
-        # Component B: Rainfall Metrics (Authentic MOSDAC GSMaP 0.1°)
+        # Component B: Rainfall Metrics (local generated GSMaP-format benchmark)
         # -------------------------------------------------------------
-        rain_1h = env_record.rainfall_mm_hr if env_record and env_record.rainfall_mm_hr is not None else 0.0
+        rain_1h = env_record.rainfall_mm_hr if env_record and env_record.rainfall_mm_hr is not None else None
         rain_3h = env_record.rainfall_3h_mm if env_record else None
         rain_24h = env_record.rainfall_24h_mm if env_record else None
         rain_72h = env_record.rainfall_72h_mm if env_record else None
@@ -136,7 +136,7 @@ class FeatureFusionEngine:
             rainfall_1h_mm=rain_1h,
             rainfall_24h_mm=rain_24h,
             rainfall_72h_mm=rain_72h,
-            intensity_trend="ACCELERATING" if rain_1h > 15.0 else "STEADY",
+            intensity_trend="ACCELERATING" if rain_1h is not None and rain_1h > 15.0 else "STEADY",
         )
 
         rainfall_metrics = RainfallMetrics(
@@ -145,9 +145,9 @@ class FeatureFusionEngine:
             rainfall_24h_mm=rain_24h,
             rainfall_72h_mm=rain_72h,
             anomaly_score=rain_hazard,
-            intensity_trend="ACCELERATING" if rain_1h > 15.0 else "STEADY",
+            intensity_trend="ACCELERATING" if rain_1h is not None and rain_1h > 15.0 else "STEADY",
             missing_data_indicator=missing_rain_flag,
-            provenance="AUTHENTIC (MOSDAC GSMaP_ISRO Rain)",
+            provenance=(env_record.provenance.get("rainfall", {}).get("status", "UNAVAILABLE") if env_record and env_record.provenance else "UNAVAILABLE"),
         )
 
         # -------------------------------------------------------------
@@ -167,10 +167,10 @@ class FeatureFusionEngine:
         # -------------------------------------------------------------
         # Component D: Geotechnical Ground Metrics (In-situ telemetry)
         # -------------------------------------------------------------
-        mov = latest_sensor.ground_movement_mm if latest_sensor and latest_sensor.ground_movement_mm is not None else 0.2
-        tilt = latest_sensor.tilt_deg if latest_sensor and latest_sensor.tilt_deg is not None else 0.1
-        pore = latest_sensor.pore_pressure_kpa if latest_sensor and latest_sensor.pore_pressure_kpa is not None else 5.2
-        vib = latest_sensor.vibration_g if latest_sensor and latest_sensor.vibration_g is not None else 0.02
+        mov = latest_sensor.ground_movement_mm if latest_sensor and latest_sensor.ground_movement_mm is not None else None
+        tilt = latest_sensor.tilt_deg if latest_sensor and latest_sensor.tilt_deg is not None else None
+        pore = latest_sensor.pore_pressure_kpa if latest_sensor and latest_sensor.pore_pressure_kpa is not None else None
+        vib = latest_sensor.vibration_g if latest_sensor and latest_sensor.vibration_g is not None else None
 
         ground_hazard = DynamicHazardEngine.calculate_ground_hazard(
             movement_mm=mov,
@@ -183,10 +183,10 @@ class FeatureFusionEngine:
         history_obs = []
         for s in sensor_history:
             history_obs.append({
-                "pore_pressure_kpa": s.pore_pressure_kpa if s.pore_pressure_kpa is not None else 5.0,
-                "ground_movement_mm": s.ground_movement_mm if s.ground_movement_mm is not None else 0.0,
-                "vibration_g": s.vibration_g if s.vibration_g is not None else 0.01,
-                "tilt_deg": s.tilt_deg if s.tilt_deg is not None else 0.5,
+                "pore_pressure_kpa": s.pore_pressure_kpa,
+                "ground_movement_mm": s.ground_movement_mm,
+                "vibration_g": s.vibration_g,
+                "tilt_deg": s.tilt_deg,
             })
 
         current_obs = {
@@ -203,15 +203,21 @@ class FeatureFusionEngine:
         )
 
         # Combine kinematic hazard with anomaly score
-        effective_ground_anomaly = min(1.0, max(ground_hazard, anomaly_res.anomaly_score))
+        available_ground_scores = [
+            score for score in (ground_hazard, anomaly_res.anomaly_score)
+            if score is not None
+        ]
+        effective_ground_anomaly = max(available_ground_scores) if available_ground_scores else None
 
         ground_metrics = GroundMetrics(
-            movement_mm=round(mov, 2),
-            vibration_g=round(vib, 3),
-            tilt_deg=round(tilt, 2),
-            pore_pressure_kpa=round(pore, 2),
-            anomaly_score=round(effective_ground_anomaly, 4),
-            provenance="SIMULATED (In-situ IoT Sensors)",
+            movement_mm=round(mov, 2) if mov is not None else None,
+            vibration_g=round(vib, 3) if vib is not None else None,
+            tilt_deg=round(tilt, 2) if tilt is not None else None,
+            pore_pressure_kpa=round(pore, 2) if pore is not None else None,
+            anomaly_score=round(effective_ground_anomaly, 4) if any(v is not None for v in (mov, tilt, pore, vib)) else None,
+            status="SIMULATED" if latest_sensor else "UNAVAILABLE",
+            reason=None if latest_sensor else "No sensor telemetry was available; no nominal readings were substituted.",
+            provenance="SIMULATED" if latest_sensor else "UNAVAILABLE",
         )
 
         # -------------------------------------------------------------
@@ -266,7 +272,8 @@ class FeatureFusionEngine:
         changed_factors = []
 
         if scenario.rainfall_multiplier != 1.0:
-            mutated.rainfall.rainfall_1h_mm *= scenario.rainfall_multiplier
+            if mutated.rainfall.rainfall_1h_mm is not None:
+                mutated.rainfall.rainfall_1h_mm *= scenario.rainfall_multiplier
             if mutated.rainfall.rainfall_24h_mm is not None:
                 mutated.rainfall.rainfall_24h_mm *= scenario.rainfall_multiplier
             if mutated.rainfall.rainfall_72h_mm is not None:
@@ -279,26 +286,30 @@ class FeatureFusionEngine:
                 rainfall_72h_mm=mutated.rainfall.rainfall_72h_mm,
                 intensity_trend="ACCELERATING" if scenario.rainfall_multiplier > 1.2 else mutated.rainfall.intensity_trend,
             )
-            changed_factors.append(f"Rainfall × {scenario.rainfall_multiplier:.1f}")
+            changed_factors.append(
+                f"Rainfall × {scenario.rainfall_multiplier:.1f}" if mutated.rainfall.anomaly_score is not None
+                else "Rainfall scenario unavailable: no observed rainfall baseline to modify"
+            )
 
         if scenario.ground_movement_multiplier != 1.0:
-            if scenario.ground_movement_multiplier > 1.0 and mutated.ground.movement_mm == 0.0:
-                mutated.ground.movement_mm = 0.5 * scenario.ground_movement_multiplier
+            if mutated.ground.movement_mm is None:
+                changed_factors.append("Ground-movement scenario unavailable: no observed telemetry baseline to modify")
             else:
                 mutated.ground.movement_mm *= scenario.ground_movement_multiplier
 
-            if scenario.ground_movement_multiplier > 1.0 and mutated.ground.tilt_deg == 0.0:
-                mutated.ground.tilt_deg = 0.2 * scenario.ground_movement_multiplier
+            if mutated.ground.tilt_deg is None:
+                pass
             else:
                 mutated.ground.tilt_deg *= scenario.ground_movement_multiplier
 
-            mutated.ground.anomaly_score = DynamicHazardEngine.calculate_ground_hazard(
-                movement_mm=mutated.ground.movement_mm,
-                tilt_deg=mutated.ground.tilt_deg,
-                pore_pressure_kpa=mutated.ground.pore_pressure_kpa,
-                vibration_g=mutated.ground.vibration_g,
-            )
-            changed_factors.append(f"Ground Movement × {scenario.ground_movement_multiplier:.1f}")
+            if mutated.ground.movement_mm is not None:
+                mutated.ground.anomaly_score = DynamicHazardEngine.calculate_ground_hazard(
+                    movement_mm=mutated.ground.movement_mm,
+                    tilt_deg=mutated.ground.tilt_deg,
+                    pore_pressure_kpa=mutated.ground.pore_pressure_kpa,
+                    vibration_g=mutated.ground.vibration_g,
+                )
+                changed_factors.append(f"Ground Movement × {scenario.ground_movement_multiplier:.1f}")
 
         if scenario.slope_delta_deg != 0.0:
             mutated.terrain.slope_deg = max(0.0, min(90.0, mutated.terrain.slope_deg + scenario.slope_delta_deg))

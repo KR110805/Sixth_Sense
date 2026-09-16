@@ -8,7 +8,7 @@ Scientific Governance:
 - Predicts dynamic pre-failure warning score (0-100) using rate-and-state friction (RSF) physical precursor model.
 - Strictly separated from static susceptibility (POST /api/v1/ml/susceptibility).
 - Preserves operational Risk Engine (backend/services/risk_engine.py) intact.
-- Tagged with provenance: 'RSF_RECONSTRUCTED'.
+- Tagged with provenance: 'RECONSTRUCTED'.
 """
 
 import logging
@@ -47,7 +47,7 @@ router = APIRouter()
         "(pore water pressure, shear slip velocity, cumulative displacement, rainfall accumulation) "
         "using the supervised Random Forest early-warning model trained on physical Rate-and-State Friction (RSF) failure simulations. "
         "Outputs an early-warning score (0-100), alert tier, and top precursor factors. "
-        "Note: Provenance is strictly 'RSF_RECONSTRUCTED'; the deterministic Risk Engine remains the primary operational baseline."
+        "Note: Provenance is strictly 'RECONSTRUCTED'; the deterministic Risk Engine remains the primary operational baseline."
     ),
 )
 async def evaluate_rsf_early_warning(request: RSFEarlyWarningRequest):
@@ -63,6 +63,8 @@ async def evaluate_rsf_early_warning(request: RSFEarlyWarningRequest):
 
         result = predictor.predict(merged_obs)
         return RSFEarlyWarningResponse(**result)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
     except FileNotFoundError as e:
         logger.error(f"RSF model artifact error: {e}")
         raise HTTPException(

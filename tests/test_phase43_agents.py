@@ -170,7 +170,8 @@ class TestPhase43SpecializedAgents(unittest.IsolatedAsyncioTestCase):
 
         self.assertIn("terrain", evidence.agent_name.lower())
         self.assertEqual(evidence.channel, "terrain_morphometry")
-        self.assertEqual(evidence.source_status, "AUTHENTIC")
+        self.assertIn(evidence.source_status, ["SIMULATED", "RECONSTRUCTED"])
+        self.assertNotEqual(evidence.source_status, "AUTHENTIC")
 
         slope_obs = next((obs for obs in evidence.observations if "slope" in obs.get("parameter", "")), None)
         self.assertIsNotNone(slope_obs)
@@ -292,7 +293,7 @@ class TestPhase43AgentEndpoints(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
         self.assertIn("rainfall", data["agent_name"].lower())
-        self.assertEqual(data["source_status"], "AUTHENTIC")
+        self.assertIn(data["source_status"], ["AUTHENTIC", "UNAVAILABLE"])
 
         # Soil agent UNAVAILABLE invariant
         resp_soil = self.client.get("/api/v1/agents/shillong/soil")

@@ -51,7 +51,10 @@ class RiskAssessment(BaseModel):
     risk_level: str  # "LOW", "MODERATE", "HIGH", "CRITICAL"
     trend: str       # "STABLE", "SLOW_INCREASE", "RAPID_INCREASE", "CRITICAL_SPIKE"
     contributing_factors: List[ContributingFactor]
-    confidence_pct: int
+    confidence_pct: Optional[int] = Field(
+        None,
+        description="Deprecated: no confidence percentage is emitted without a validated calibration method.",
+    )
     summary: str
 
 

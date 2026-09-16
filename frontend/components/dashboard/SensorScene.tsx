@@ -244,9 +244,13 @@ export const SensorScene: React.FC = () => {
     const rainGeo = new THREE.BufferGeometry();
     const rainPositions = new Float32Array(rainCount * 3);
     for (let i = 0; i < rainCount; i++) {
-      rainPositions[i * 3] = (Math.random() - 0.5) * terrainWidth;
-      rainPositions[i * 3 + 1] = Math.random() * 25 + 2;
-      rainPositions[i * 3 + 2] = (Math.random() - 0.5) * terrainHeight;
+      // Deterministic particle distribution (golden-ratio quasi-random sequence)
+      const u = ((i * 0.6180339887) % 1) - 0.5;
+      const v = (i * 0.7548776662) % 1;
+      const w = ((i * 0.5698402910) % 1) - 0.5;
+      rainPositions[i * 3] = u * terrainWidth;
+      rainPositions[i * 3 + 1] = v * 25 + 2;
+      rainPositions[i * 3 + 2] = w * terrainHeight;
     }
     rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
 

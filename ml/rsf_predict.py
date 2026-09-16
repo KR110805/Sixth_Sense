@@ -5,7 +5,7 @@ Provides inference for rate-and-state friction (RSF) physical landslide failure 
 Uses the trained Random Forest model (ml/models/rsf_early_warning_model.pkl).
 
 Scientific Governance:
-- Provenance: 'RSF_RECONSTRUCTED'
+- Provenance: 'RECONSTRUCTED'
 - Probabilities are explicitly designated as 'model probability estimates'
 - Evaluates hydromechanical and kinematic precursors (pore pressure, slip velocity, rainfall)
 """
@@ -57,26 +57,23 @@ class RSFEarlyWarningPredictor:
         """
         # Build feature vector
         vector = []
-        missing_count = 0
+        missing_features = []
         feature_contributions = []
 
         for feat in self.feature_names:
             if feat in observation and observation[feat] is not None:
                 val = float(observation[feat])
             else:
-                # Default fallbacks based on physical baseline
-                missing_count += 1
-                if "log_slip_velocity" in feat:
-                    val = -8.0  # Stable creep (~1e-8 m/s)
-                elif "pore_pressure" in feat:
-                    val = 0.0
-                elif "slope_angle" in feat:
-                    val = 35.0
-                elif "depth" in feat:
-                    val = 2.0
-                else:
-                    val = 0.0
+                missing_features.append(feat)
+                continue
             vector.append(val)
+
+        if missing_features:
+            raise ValueError(
+                "RSF early-warning evidence is UNAVAILABLE: missing required observed or "
+                f"precomputed features ({len(missing_features)}): {missing_features}. "
+                "No physical baseline values were substituted."
+            )
 
         X = np.array([vector], dtype=float)
 
@@ -119,7 +116,7 @@ class RSFEarlyWarningPredictor:
         else:
             top_factors = []
 
-        data_completeness = round(1.0 - (missing_count / max(len(self.feature_names), 1)), 4)
+        data_completeness = 1.0
 
         return {
             "warning_score": warning_score,
@@ -130,7 +127,7 @@ class RSFEarlyWarningPredictor:
             "top_factors": top_factors,
             "data_completeness": data_completeness,
             "model_version": "rsf-rf-v1.0",
-            "provenance": "RSF_RECONSTRUCTED",
+            "provenance": "RECONSTRUCTED",
         }
 
 

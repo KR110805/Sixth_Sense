@@ -1,5 +1,5 @@
 {
-  "source": "MOSDAC",
+  "source": "local_benchmark_generator",
   "product": "SMAP Soil Wetness Index",
   "version": "1.0_beta",
   "acquisition_time": "2024-09-20T00:00:00Z",
@@ -12,7 +12,8 @@
     90.0,
     24.0
   ],
-  "authentic": true,
+  "status": "SIMULATED",
+  "reason": "Generated benchmark SWI grid; not directly acquired from MOSDAC.",
   "generated_at": "2026-09-07T17:43:01.314781+00:00",
   "extra_notes": {
     "status": "Official extent excludes Northeast India (>24N, >90E)"

@@ -23,10 +23,19 @@ class LiveDataNormalizer:
                 "reason": raw_obs.get("reason", "API unavailable"),
             }
 
+        rainfall_24h = raw_obs.get("rainfall_24h_mm")
+        if rainfall_24h is None:
+            return {
+                "rainfall_1h_mm": None,
+                "rainfall_24h_mm": None,
+                "status": "UNAVAILABLE",
+                "source": "IMD",
+                "reason": "IMD observation has no rainfall value; no zero fallback was applied.",
+            }
         return {
-            "rainfall_1h_mm": round(raw_obs.get("rainfall_24h_mm", 0.0) / 24.0, 2),
-            "rainfall_24h_mm": float(raw_obs.get("rainfall_24h_mm", 0.0)),
-            "status": raw_obs.get("status", "AUTHENTIC"),
+            "rainfall_1h_mm": round(float(rainfall_24h) / 24.0, 2),
+            "rainfall_24h_mm": float(rainfall_24h),
+            "status": raw_obs.get("status", "UNAVAILABLE"),
             "source": "IMD",
             "observed_at": raw_obs.get("observed_at"),
             "warning_level": raw_obs.get("warning_level", "GREEN"),
@@ -43,9 +52,17 @@ class LiveDataNormalizer:
                 "reason": raw_obs.get("reason", "Dataset unavailable"),
             }
 
+        rainfall_rate = raw_obs.get("rainfall_rate_mm_hr")
+        if rainfall_rate is None:
+            return {
+                "rainfall_1h_mm": None,
+                "status": "UNAVAILABLE",
+                "source": raw_obs.get("source", "MOSDAC GSMaP_ISRO Rain"),
+                "reason": "Rainfall observation has no rate; no zero fallback was applied.",
+            }
         return {
-            "rainfall_1h_mm": float(raw_obs.get("rainfall_rate_mm_hr", 0.0)),
-            "status": raw_obs.get("status", "AUTHENTIC"),
+            "rainfall_1h_mm": float(rainfall_rate),
+            "status": raw_obs.get("status", "UNAVAILABLE"),
             "source": "MOSDAC GSMaP_ISRO Rain",
             "observed_at": raw_obs.get("observed_at"),
             "latency_label": raw_obs.get("latency_label", "Near Real Time"),

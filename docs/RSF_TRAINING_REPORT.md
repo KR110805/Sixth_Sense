@@ -2,7 +2,7 @@
 
 **Date**: `2026-09-09 09:36:37 UTC`  
 **Project**: SIH26001 — AI-Based Early Warning and Landslide Risk Monitoring System in NER  
-**Provenance**: `RSF_RECONSTRUCTED` (Physical rate-and-state friction landslide failure simulations)  
+**Provenance**: `RECONSTRUCTED` (Physical rate-and-state friction landslide failure sequences)  
 
 ---
 
@@ -67,7 +67,9 @@
    - The **Random Forest model at the 3-Hour and 6-Hour warning horizons** delivers robust detection across held-out events with meaningful physical lead time (averaging 3.5–5.5 hours before catastrophic runaway).
    - Physical signals (acceleration of slip velocity, pore-pressure rate of increase, cumulative slip) provide interpretable, causal precursor signatures.
 2. **Limitations & Caveats**:
-   - The dataset comprises **11 unique simulated failure events** from physical rate-and-state friction reconstructions.
+   - The model is a **Random Forest** over **32 dynamic features**, evaluated at a **3-hour warning horizon** using **LOEO validation across 11 unique failure-event groups**. At that horizon: ROC-AUC 0.9914, PR-AUC 0.8939, Recall 0.9394, F1 0.7848, Brier 0.0031, event detection 100%, and mean lead time 5.0 hours.
+   - These results were obtained from **11 reconstructed hydromechanical failure sequences and should not be interpreted as general real-world NER landslide prediction accuracy**. They are not “99% accurate.”
+   - The dataset comprises **11 unique reconstructed failure events** from physical rate-and-state friction reconstructions.
    - Because 11 physical events constitute a small empirical sample size, this model cannot claim complete generalization across all geological domains of Northeast India.
    - **The operational Risk Engine (`backend/services/risk_engine.py`) remains the deterministic primary baseline.**
-   - All predictions are labeled `provenance: 'RSF_RECONSTRUCTED'`, and probability outputs are termed **model probability estimates** rather than calibrated probabilities.
+   - All predictions are labeled `provenance: 'RECONSTRUCTED'`, and model outputs are kept separate from the fused risk score.

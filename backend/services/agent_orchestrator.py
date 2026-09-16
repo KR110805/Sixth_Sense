@@ -200,10 +200,11 @@ class AgentOrchestrator:
                 fused = await feature_fusion_engine.fuse_features_for_location(loc_key, db)
                 fused_features_dict = fused.model_dump()
             except Exception as e:
-                logger.warning(f"Could not fuse features from database for '{loc_key}': {e}. Using baseline.")
+                logger.warning(f"Could not fuse features from database for '{loc_key}': {e}. Marking live channels unavailable.")
 
         if not fused_features_dict:
-            # Fallback to feature_fusion_engine baseline values
+            # Only the configured static terrain baseline is retained.  No rainfall
+            # or sensor measurements are invented when the data store is absent.
             meta = feature_fusion_engine.PILOT_METADATA.get(
                 loc_key,
                 {"elevation_m": 1525.0, "slope_deg": 34.2, "aspect_deg": 168.0, "curvature": 0.0031}
@@ -217,17 +218,17 @@ class AgentOrchestrator:
                     "curvature": meta["curvature"],
                     "aspect_deg": meta["aspect_deg"],
                     "susceptibility_score": 0.6 if meta["slope_deg"] > 30 else 0.3,
-                    "provenance": "AUTHENTIC",
+                    "provenance": "RECONSTRUCTED",
                 },
                 "rainfall": {
-                    "rainfall_1h_mm": 22.0 if loc_key != "guwahati" else 14.0,
-                    "rainfall_3h_mm": 55.0 if loc_key != "guwahati" else 32.0,
-                    "rainfall_24h_mm": 194.0 if loc_key != "guwahati" else 95.0,
-                    "rainfall_72h_mm": 310.0 if loc_key != "guwahati" else 140.0,
-                    "anomaly_score": 0.75 if loc_key != "guwahati" else 0.4,
-                    "intensity_trend": "ACCELERATING" if loc_key == "shillong" else "STEADY",
-                    "missing_data_indicator": False,
-                    "provenance": "AUTHENTIC",
+                    "rainfall_1h_mm": None,
+                    "rainfall_3h_mm": None,
+                    "rainfall_24h_mm": None,
+                    "rainfall_72h_mm": None,
+                    "anomaly_score": None,
+                    "intensity_trend": "UNAVAILABLE",
+                    "missing_data_indicator": True,
+                    "provenance": "UNAVAILABLE",
                 },
                 "soil": {
                     "soil_wetness_index": None,
@@ -236,12 +237,14 @@ class AgentOrchestrator:
                     "provenance": "UNAVAILABLE",
                 },
                 "ground": {
-                    "movement_mm": 4.8 if loc_key == "shillong" else 0.8,
-                    "vibration_g": 0.05 if loc_key == "shillong" else 0.01,
-                    "tilt_deg": 1.2 if loc_key == "shillong" else 0.2,
-                    "pore_pressure_kpa": 14.2 if loc_key == "shillong" else 8.5,
-                    "anomaly_score": 0.65 if loc_key == "shillong" else 0.1,
-                    "provenance": "SIMULATED",
+                    "movement_mm": None,
+                    "vibration_g": None,
+                    "tilt_deg": None,
+                    "pore_pressure_kpa": None,
+                    "anomaly_score": None,
+                    "status": "UNAVAILABLE",
+                    "reason": "No sensor telemetry was available; no nominal readings were substituted.",
+                    "provenance": "UNAVAILABLE",
                 },
                 "satellite": {
                     "change_score": None,
@@ -250,10 +253,10 @@ class AgentOrchestrator:
                     "provenance": "UNAVAILABLE",
                 },
                 "data_quality": {
-                    "completeness_pct": 66.7,
-                    "missing_features": ["soil_wetness_index", "satellite_change_score"],
-                    "overall_status": "MEDIUM",
-                    "confidence_notes": "Soil moisture and satellite radar unavailable",
+                    "completeness_pct": 20.0,
+                    "missing_features": ["rainfall", "ground_telemetry", "soil_wetness_index", "satellite_change_score"],
+                    "overall_status": "INSUFFICIENT_DATA",
+                    "confidence_notes": "Only a reconstructed static terrain baseline is available.",
                 },
             }
 

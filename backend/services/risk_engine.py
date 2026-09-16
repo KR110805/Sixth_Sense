@@ -47,12 +47,12 @@ def calculate_deterministic_risk(
     raw_score = s_rain + s_soil + s_kin + s_remote
     risk_score = int(min(100, max(0, round(raw_score))))
 
-    # Risk level categorization
-    if risk_score >= 80:
+    # Risk level categorization (Canonical: 0-20 LOW, 21-50 MODERATE, 51-75 HIGH, 76-100 CRITICAL)
+    if risk_score > 75:
         risk_level = "CRITICAL"
-    elif risk_score >= 60:
+    elif risk_score > 50:
         risk_level = "HIGH"
-    elif risk_score >= 30:
+    elif risk_score > 20:
         risk_level = "MODERATE"
     else:
         risk_level = "LOW"
@@ -134,6 +134,6 @@ def calculate_deterministic_risk(
         risk_level=risk_level,
         trend=trend,
         contributing_factors=factors,
-        confidence_pct=94,  # High confidence from multi-sensor + satellite convergence
+        confidence_pct=None,  # No validated confidence percentage is available for this risk index.
         summary=summary,
     )

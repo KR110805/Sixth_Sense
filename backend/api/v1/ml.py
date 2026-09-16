@@ -66,7 +66,7 @@ async def compute_ml_susceptibility(request: MLSusceptibilityRequest):
         logger.error(f"Model or schema file missing: {e}")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML susceptibility model is currently unavailable or uninitialized.",
+            detail=str(e),
         )
     except Exception as e:
         logger.exception(f"Unexpected error during ML susceptibility prediction: {e}")

@@ -220,14 +220,14 @@ class TestRiskFusion(unittest.TestCase):
     # ─── 11. Risk level thresholds ───────────────────────────
 
     def test_11_risk_level_thresholds(self):
-        """Verify risk level classification boundaries."""
+        """Verify risk level classification boundaries (0-20 LOW, 21-50 MODERATE, 51-75 HIGH, 76-100 CRITICAL)."""
         self.assertEqual(_classify_risk_level(0.0), "LOW")
-        self.assertEqual(_classify_risk_level(29.9), "LOW")
-        self.assertEqual(_classify_risk_level(30.0), "MODERATE")
-        self.assertEqual(_classify_risk_level(59.9), "MODERATE")
-        self.assertEqual(_classify_risk_level(60.0), "HIGH")
-        self.assertEqual(_classify_risk_level(79.9), "HIGH")
-        self.assertEqual(_classify_risk_level(80.0), "CRITICAL")
+        self.assertEqual(_classify_risk_level(20.0), "LOW")
+        self.assertEqual(_classify_risk_level(20.1), "MODERATE")
+        self.assertEqual(_classify_risk_level(50.0), "MODERATE")
+        self.assertEqual(_classify_risk_level(50.1), "HIGH")
+        self.assertEqual(_classify_risk_level(75.0), "HIGH")
+        self.assertEqual(_classify_risk_level(75.1), "CRITICAL")
         self.assertEqual(_classify_risk_level(100.0), "CRITICAL")
 
     # ─── 12. Score bounds [0, 100] ───────────────────────────

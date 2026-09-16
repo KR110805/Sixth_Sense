@@ -101,12 +101,24 @@ class SatelliteAgent(BaseEnvironmentalAgent):
             })
             strength = "HIGH" if c_val > 0.6 else "MEDIUM" if c_val > 0.3 else "LOW"
 
+        # Determine source status from data provenance
+        raw_prov = sat_data.get("provenance") or sat_data.get("source_status") or sat_data.get("status")
+        if isinstance(raw_prov, dict):
+            raw_prov = raw_prov.get("status") or raw_prov.get("source_status")
+        raw_prov_str = str(raw_prov).upper() if raw_prov else ""
+        if raw_prov_str in ["AUTHENTIC", "RECONSTRUCTED", "SIMULATED", "UNAVAILABLE"]:
+            source_status = raw_prov_str
+        elif context.metadata.get("is_historical_replay"):
+            source_status = "RECONSTRUCTED"
+        else:
+            source_status = "SIMULATED"
+
         return AgentEvidence(
             agent_name=self.name,
             status="AVAILABLE",
             location=location,
             timestamp=datetime.now(timezone.utc),
-            source_status="AUTHENTIC",
+            source_status=source_status,
             observations=observations,
             derived_features=derived_features,
             signals=[{
@@ -121,7 +133,7 @@ class SatelliteAgent(BaseEnvironmentalAgent):
             limitations=["12-day orbital latency applies; represents long-term creep trend rather than flash movement."],
             provenance={
                 "source": "Sentinel-1 Synthetic Aperture Radar",
-                "source_status": "AUTHENTIC",
+                "source_status": source_status,
                 "acquisition": "PERIODIC_PASS",
                 "dataset": "Interferometric SAR LOS Velocity",
                 "processing": "multi_baseline_interferometry",

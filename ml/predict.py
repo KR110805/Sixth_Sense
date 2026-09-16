@@ -49,10 +49,23 @@ class LandslideSusceptibilityPredictor:
         self.schema_version: str = self.schema.get("schema_version", "1.0.0")
 
         if not self.model_path.exists():
-            raise FileNotFoundError(f"Model file not found at: {self.model_path}")
+            raise FileNotFoundError(
+                "Static susceptibility model artifact is unavailable. Place the trained artifact at "
+                f"{self.model_path}."
+            )
 
         with open(self.model_path, "rb") as f:
             self.model = pickle.load(f)
+
+        model_feature_count = getattr(self.model, "n_features_in_", None)
+        if model_feature_count is not None and model_feature_count != self.feature_count:
+            raise ValueError(
+                f"Model/schema feature-count mismatch: model expects {model_feature_count}, "
+                f"but {self.schema_path} defines {self.feature_count}."
+            )
+        model_feature_names = getattr(self.model, "feature_names_in_", None)
+        if model_feature_names is not None and list(model_feature_names) != self.feature_names:
+            raise ValueError("Model/schema feature-order mismatch; inference was not performed.")
 
     def validate_features(self, features: Dict[str, Any]) -> np.ndarray:
         """

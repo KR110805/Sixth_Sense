@@ -33,8 +33,8 @@ class HistoricalAgent(BaseEnvironmentalAgent):
         rain_data = fused.get("rainfall") or {}
         terrain_data = fused.get("terrain") or {}
 
-        curr_r24h = float(rain_data.get("rainfall_24h_mm") or 0.0)
-        curr_slope = float(terrain_data.get("slope_deg") or 25.0)
+        curr_r24h = rain_data.get("rainfall_24h_mm")
+        curr_slope = terrain_data.get("slope_deg")
 
         # Query documented historical events from archive
         events = context.historical_events or HISTORICAL_VALIDATION_EVENTS
@@ -47,16 +47,36 @@ class HistoricalAgent(BaseEnvironmentalAgent):
                 matched_event = ev
                 break
 
-        # Fallback to closest regional analog if no direct location match
-        if not matched_event and events:
-            matched_event = events[0]  # default to Shillong 2022 (East Khasi Hills benchmark)
-
         if not matched_event:
-            return self.build_empty_evidence(
-                location=location,
+            return AgentEvidence(
+                agent_name=self.name,
                 status="UNAVAILABLE",
+                location=location,
+                timestamp=datetime.now(timezone.utc),
                 source_status="UNAVAILABLE",
-                reason="No historical disaster records found in archive.",
+                primary_finding="Historical disaster evidence is UNAVAILABLE for this location. No geographically relevant historical failure is archived, and no arbitrary event was selected.",
+                observations=[],
+                derived_features=["historical_evidence_unavailable"],
+                signals=[{
+                    "name": "Historical Disaster Analogy",
+                    "strength": "NONE",
+                    "evidence": "Historical evidence unavailable: No relevant historical disaster event recorded for this location.",
+                    "metric_value": None,
+                    "units": None,
+                }],
+                evidence_strength="NONE",
+                data_completeness=0.0,
+                limitations=[
+                    "No geographically or temporally relevant historical disaster record found in GSI inventory for this location.",
+                    "The system does not fall back to unrelated regional events to prevent misleading historical analogies.",
+                ],
+                provenance={
+                    "source": "GSI Landslide Records & IMD Hyetograph Archive",
+                    "source_status": "UNAVAILABLE",
+                    "acquisition": "NONE",
+                    "dataset": "historical_archive",
+                    "processing": "geographical_matching_null",
+                },
             )
 
         # Extract event benchmarks
@@ -74,18 +94,18 @@ class HistoricalAgent(BaseEnvironmentalAgent):
         derived_features = ["retrospective_signal_comparison_active"]
         similarities = []
 
-        if curr_r24h >= 100.0:
+        if curr_r24h is not None and curr_r24h >= 100.0:
             similarities.append("24h cumulative rainfall approaches historical disaster thresholds (>100 mm)")
             derived_features.append("high_rainfall_analogy_to_historical_event")
-        elif curr_r24h >= 40.0:
+        elif curr_r24h is not None and curr_r24h >= 40.0:
             similarities.append("Moderate precipitation mirrors early-stage antecedent infiltration (T - 24h phase)")
 
-        if curr_slope >= 30.0:
+        if curr_slope is not None and curr_slope >= 30.0:
             similarities.append("Steep escarpment morphometry matches historical failure scar slope (>30°)")
             derived_features.append("morphometric_slope_similarity_confirmed")
 
         # Determine evidence strength based on multi-parameter analogy
-        if len(similarities) >= 2 and curr_r24h >= 70.0:
+        if len(similarities) >= 2 and curr_r24h is not None and curr_r24h >= 70.0:
             evidence_strength = "HIGH"
             signal_text = f"Strong retrospective analogy with {event_title}. Current rainfall ({curr_r24h:.1f} mm) and slope ({curr_slope:.1f}°) corroborate conditions observed prior to historical failure."
         elif len(similarities) >= 1:
@@ -119,7 +139,7 @@ class HistoricalAgent(BaseEnvironmentalAgent):
             derived_features=derived_features,
             signals=signals,
             evidence_strength=evidence_strength,
-            data_completeness=100.0,
+            data_completeness=50.0 * sum(value is not None for value in (curr_r24h, curr_slope)),
             limitations=limitations,
             provenance={
                 "source": "GSI Landslide Records & IMD Hyetograph Archive",

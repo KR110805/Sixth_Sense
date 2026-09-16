@@ -35,7 +35,7 @@ class RainFeatureEngine:
         target_lat: float,
         target_lon: float,
         dataset_name: str = "RainRate"
-    ) -> Tuple[float, float, float]:
+    ) -> Tuple[Optional[float], float, float]:
         """
         Samples the 0.1° GSMaP HDF5 grid at target coordinate.
         Returns: (sampled_rainfall_mm_hr, cell_center_lat, cell_center_lon)
@@ -74,7 +74,8 @@ class RainFeatureEngine:
 
             val = float(data[lat_idx, lon_idx])
             if np.isnan(val) or val < 0.0:
-                val = 0.0
+                # A no-data/invalid cell is not a measured zero-rain observation.
+                return None, float(lats[lat_idx]), float(lons[lon_idx])
 
             return val, float(lats[lat_idx]), float(lons[lon_idx])
 

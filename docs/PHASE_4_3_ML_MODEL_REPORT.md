@@ -3,7 +3,7 @@
 **Project**: SIH26001 — AI-Based Early Warning and Landslide Risk Monitoring System in Northeast India (NER)  
 **Date**: September 9, 2026  
 **Model Architecture**: Random Forest Classifier (`RandomForestClassifier`)  
-**Trained Model File**: [`ml/models/landslide_random_forest.pkl`](file:///Users/kshitijrenge/SIH26001/ml/models/landslide_random_forest.pkl)  
+**Trained Model File**: `ml/models/landslide_random_forest.pkl` (external/gitignored artifact; unavailable in this checkout)  
 **Feature Schema File**: [`ml/models/feature_schema.json`](file:///Users/kshitijrenge/SIH26001/ml/models/feature_schema.json)  
 **Evaluation Metrics JSON**: [`ml/outputs/random_forest_metrics.json`](file:///Users/kshitijrenge/SIH26001/ml/outputs/random_forest_metrics.json)  
 **Feature Importance JSON**: [`ml/outputs/random_forest_feature_importance.json`](file:///Users/kshitijrenge/SIH26001/ml/outputs/random_forest_feature_importance.json)  
@@ -31,6 +31,8 @@ In Phase 4.3, we trained the first supervised Machine Learning Landslide Suscept
 > **Scientific Integrity & Empirical Finding**:  
 > In strict spatial block cross-validation (evaluating on geographically held-out regions), the baseline Random Forest configuration achieved an out-of-fold ROC-AUC of **0.7600**, which is **0.0284 below the Logistic Regression spatial baseline (0.7884)**.  
 > We **do not claim** the Random Forest is superior to the existing Logistic Regression baseline. Decision trees without hyperparameter regularization and spatial smoothing tend to fit localized cluster patterns that suffer domain shifts when evaluated across physically distinct mountain blocks, whereas linear logistic regression produces smoother spatial extrapolations.
+
+The static Random Forest uses **33 input features** and was evaluated with **5-fold spatial validation**. Its ROC-AUC is **0.7600**, not “76% accuracy.” The documented comparison is Logistic Regression ROC-AUC **0.7884** and XGBoost ROC-AUC **0.7424**; the RF is not presented as superior to LR.
 
 ---
 

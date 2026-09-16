@@ -125,6 +125,13 @@ def calculate_tilt_visuals(tilt_deg: Optional[float]) -> float:
     return clamped * (math.pi / 180.0)
 
 
+AUTHORITATIVE_PILOT_COORDS = {
+    "guwahati": {"latitude": 26.1445, "longitude": 91.7362, "elevation_m": 55.4, "name": "Guwahati"},
+    "shillong": {"latitude": 25.5788, "longitude": 91.8933, "elevation_m": 1525.0, "name": "Shillong"},
+    "tawang": {"latitude": 27.5861, "longitude": 91.8694, "elevation_m": 3048.0, "name": "Tawang"},
+}
+
+
 def telemetry_to_visual_state(
     telemetry: Optional[Union[Dict[str, Any], Any]] = None,
     location_config: Optional[Dict[str, Any]] = None,
@@ -141,6 +148,16 @@ def telemetry_to_visual_state(
     lat = cfg.get("latitude", 0.0)
     lon = cfg.get("longitude", 0.0)
     elev = cfg.get("elevation_m", 0.0)
+
+    # Resolve from authoritative pilot coordinates if unconfigured or 0.0
+    k_lower = key.lower().strip()
+    if (lat == 0.0 and lon == 0.0) and k_lower in AUTHORITATIVE_PILOT_COORDS:
+        auth_meta = AUTHORITATIVE_PILOT_COORDS[k_lower]
+        lat = auth_meta["latitude"]
+        lon = auth_meta["longitude"]
+        elev = auth_meta["elevation_m"]
+        if name == "Station":
+            name = auth_meta["name"]
 
     if telemetry is None:
         return SensorVisualState(

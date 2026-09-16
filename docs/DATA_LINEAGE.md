@@ -54,7 +54,7 @@ flowchart TD
 3. **Validation**: Reads `RainRate` dataset; verifies latitude bounds ($0^\circ–40^\circ\text{N}$) and longitude bounds ($60^\circ–100^\circ\text{E}$); eliminates NaN/negative artifacts.
 4. **Normalization**: `sample_h5_grid` extracts cell-center coordinates ($0.1^\circ$ precision) nearest to the pilot coordinates.
 5. **Feature Extraction**: `RainFeatureEngine.compute_features` computes rolling 1h, 3h, 6h, 24h, 72h accumulations without inventing missing hours.
-6. **Storage**: Recorded into `environmental_features` with `provenance_status = 'AUTHENTIC'` or `'AUTHENTIC (LOCAL BENCHMARK)'`.
+6. **Storage**: Recorded into `environmental_features` using only `AUTHENTIC`, `RECONSTRUCTED`, `SIMULATED`, or `UNAVAILABLE`; checked-in local benchmark rasters are `SIMULATED`.
 7. **Risk Engine**: Scaled into normalized rainfall anomaly index ($0.0–1.0$) with rate-of-change trend (`STEADY`, `ACCELERATING`, `DECELERATING`).
 8. **API**: Exposed via `/api/v1/live/sources` and `/api/v1/environment/latest`.
 9. **UI**: Displayed on Overview source indicators, `/data` environmental tables, and technical provenance inspector.

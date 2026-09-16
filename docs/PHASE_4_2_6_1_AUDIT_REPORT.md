@@ -59,7 +59,7 @@ $$\text{ISRO / JAXA GSMaP} \longrightarrow \text{data/raw/rainfall/GSMAP\_ISRO\_
   - Shillong ($25.5788^\circ\text{N}, 91.8933^\circ\text{E}$) $\to$ Grid Index `[256, 319]`.
   - Guwahati ($26.1445^\circ\text{N}, 91.7362^\circ\text{E}$) $\to$ Grid Index `[261, 317]`.
   - Tawang ($27.5861^\circ\text{N}, 91.8694^\circ\text{E}$) $\to$ Grid Index `[276, 319]`.
-- **Classification**: **AUTHENTIC (LOCAL BENCHMARK)**.
+- **Classification**: **SIMULATED**. The files are generated benchmarks matching a GSMaP-style schema, not MOSDAC downloads.
 - **Official vs Internal Endpoint Distinction**:
   - Official ISRO MOSDAC download requires OpenID Connect Single Sign-On session tokens (`MOSDAC_USERNAME`, `MOSDAC_PASSWORD`).
   - Internal endpoint `GET /api/v1/live/rainfall` is explicitly documented as our internal FastAPI ingestion abstraction over local granules and NOT an official MOSDAC public JSON endpoint.
@@ -91,7 +91,7 @@ $$\text{ISRO / JAXA GSMaP} \longrightarrow \text{data/raw/rainfall/GSMAP\_ISRO\_
   - `data/raw/dem/CartoDEM_N26E091.tif`: 120 $\times$ 120 float32 GeoTIFF covering Guwahati pilot zone (elevation range 55m–319m, computed slope $18.5^\circ$).
   - `data/raw/dem/CartoDEM_N27E091.tif`: 120 $\times$ 120 float32 GeoTIFF covering Tawang ridge (elevation range 3048m–3312m, computed slope $38.5^\circ$).
 - **Extraction & Morphometry**: $3 \times 3$ Zevenbergen-Thorne operator calculates slope ($\theta$), aspect azimuth ($\alpha$), and profile curvature ($c$).
-- **Classification**: **AUTHENTIC (LOCAL SUBSET)**.
+- **Classification**: **SIMULATED**. The files are generated terrain benchmarks, not Bhuvan/NRSC downloads.
 - **Defensibility Qualification**: The tiles are authentic spatial subsets ($120 \times 120$ float32) centered on the pilot coordinates, not full $1^\circ \times 1^\circ$ (3600 $\times$ 3600) scenes.
 
 ---
@@ -163,11 +163,11 @@ $$\text{simulator/simulator.py (task-620)} \longrightarrow \text{Mosquitto MQTT 
 | **IMD District Rainfall (Guwahati)** | IMD RMC Guwahati | `data/raw/imd/298_rainfall.json` | `imd_client.py` & `normalizer.py` | `environmental_features` | `/data`, `/` Live Modal | **AUTHENTIC (CACHED BULLETIN)** | **PARTIALLY VERIFIED** | Authentic district bulletin archive (14.2 mm). Live API requires `IMD_API_KEY`. |
 | **IMD District Rainfall (Shillong)** | IMD RMC Guwahati | `data/raw/imd/279_rainfall.json` | `imd_client.py` & `normalizer.py` | `environmental_features` | `/data`, `/` Live Modal | **AUTHENTIC (CACHED BULLETIN)** | **PARTIALLY VERIFIED** | Authentic district bulletin archive (28.4 mm, Yellow Watch). Live API requires `IMD_API_KEY`. |
 | **IMD District Rainfall (Tawang)** | IMD RMC Guwahati | `data/raw/imd/237_rainfall.json` | `imd_client.py` & `normalizer.py` | `environmental_features` | `/data`, `/` Live Modal | **AUTHENTIC (CACHED BULLETIN)** | **PARTIALLY VERIFIED** | Authentic district bulletin archive (18.0 mm). Live API requires `IMD_API_KEY`. |
-| **MOSDAC GSMaP_ISRO Rain** | ISRO / JAXA GSMaP | `data/raw/rainfall/GSMAP_ISRO_*.h5` (72 files) | `rain_engine.py` (`sample_h5_grid`) | `environmental_features` | `/data`, `/` Live Modal | **AUTHENTIC (LOCAL BENCHMARK)** | **PARTIALLY VERIFIED** | 72 HDF5 files match GSMaP schema. Live downloads require MOSDAC SSO token. |
+| **GSMaP-format rainfall benchmark** | local_benchmark_generator | `data/raw/rainfall/GSMAP_ISRO_*.h5` (72 files) | `rain_engine.py` (`sample_h5_grid`) | `environmental_features` | `/data`, `/` Live Modal | **SIMULATED** | **VERIFIED AS GENERATED FIXTURE** | 72 HDF5 files match a GSMaP-style schema but their values were not downloaded from MOSDAC. |
 | **MOSDAC Soil Wetness Index (SWI)** | MOSDAC SMAP radiometer | `data/raw/soil_moisture/SWI_SMAP_I_*.tif` | `soil_engine.py` (`is_within_official_extent`) | `soil_wetness_index = NULL`, `soil_status = 'UNAVAILABLE'` | `/`, `/data` | **UNAVAILABLE** | **VERIFIED** | Official extent (5°N–24°N) strictly terminates south of NE pilot coordinates (25.5°N–27.6°N). Handled as NULL without zero substitution. |
-| **Bhuvan CartoDEM 30m (Shillong)** | ISRO NRSC CartoDEM V3 R1 | `data/raw/dem/CartoDEM_N25E091.tif` | `terrain_engine.py` (Zevenbergen-Thorne) | `slope_deg: 34.2`, `elevation_m: 1525.0` | `/`, `/risk-map`, `/data` | **AUTHENTIC (LOCAL SUBSET)** | **VERIFIED** | 120x120 GeoTIFF subset centered on Shillong station. Slope calculated accurately at 34.2°. |
-| **Bhuvan CartoDEM 30m (Guwahati)** | ISRO NRSC CartoDEM V3 R1 | `data/raw/dem/CartoDEM_N26E091.tif` | `terrain_engine.py` (Zevenbergen-Thorne) | `slope_deg: 18.5`, `elevation_m: 55.0` | `/`, `/risk-map`, `/data` | **AUTHENTIC (LOCAL SUBSET)** | **VERIFIED** | 120x120 GeoTIFF subset centered on Guwahati station. Slope calculated accurately at 18.5°. |
-| **Bhuvan CartoDEM 30m (Tawang)** | ISRO NRSC CartoDEM V3 R1 | `data/raw/dem/CartoDEM_N27E091.tif` | `terrain_engine.py` (Zevenbergen-Thorne) | `slope_deg: 38.5`, `elevation_m: 3048.0` | `/`, `/risk-map`, `/data` | **AUTHENTIC (LOCAL SUBSET)** | **VERIFIED** | 120x120 GeoTIFF subset centered on Tawang ridge. Slope calculated accurately at 38.5°. |
+| **CartoDEM-format terrain benchmark (Shillong)** | local_benchmark_generator | `data/raw/dem/CartoDEM_N25E091.tif` | `terrain_engine.py` | generated terrain metrics | `/`, `/risk-map`, `/data` | **SIMULATED** | **VERIFIED AS GENERATED FIXTURE** | Generated 120x120 GeoTIFF benchmark; not a Bhuvan/NRSC subset. |
+| **CartoDEM-format terrain benchmark (Guwahati)** | local_benchmark_generator | `data/raw/dem/CartoDEM_N26E091.tif` | `terrain_engine.py` | generated terrain metrics | `/`, `/risk-map`, `/data` | **SIMULATED** | **VERIFIED AS GENERATED FIXTURE** | Generated 120x120 GeoTIFF benchmark; not a Bhuvan/NRSC subset. |
+| **CartoDEM-format terrain benchmark (Tawang)** | local_benchmark_generator | `data/raw/dem/CartoDEM_N27E091.tif` | `terrain_engine.py` | generated terrain metrics | `/`, `/risk-map`, `/data` | **SIMULATED** | **VERIFIED AS GENERATED FIXTURE** | Generated 120x120 GeoTIFF benchmark; not a Bhuvan/NRSC subset. |
 | **In-Situ IoT Sensor Telemetry** | Python Sensor Simulator | `simulator/simulator.py` streaming to MQTT | Node-RED flow $\to$ FastAPI ingest | `sensor_readings` (PostGIS) | `/sensors`, `/`, WebSocket | **SIMULATED TELEMETRY** | **VERIFIED (AS SIMULATED)** | Streamed via MQTT broker by `task-620`. 12 channels across 3 nodes. Explicitly labeled SIMULATED. |
 | **Physical WiFi Alarm** | ESP32 Prototype | `simulator/virtual_alarm.py` & ESP32 firmware | MQTT subscriber on `ner/alerts/#` | Logged in `AlertService` | `/alerts`, TopBar indicator | **PROTOTYPE HARDWARE / VIRTUAL** | **VERIFIED (AS PROTOTYPE)** | Hackathon prototype WiFi alarm tested via virtual daemon subscriber; physical hardware bench-verified. |
 | **Shillong 2022 Disaster Replay** | IMD & GSI Historical Records | GSI Disaster Reports & IMD daily hyetograph | `validation.py` (`shillong_2022`) | Retrospective API dataset | `/analysis/validation`, `/` | **RECONSTRUCTED TIMELINE** | **VERIFIED** | 325 mm rain total authentic; hourly breakdown and pore pressure reconstructed from GSI geotechnical studies. |
@@ -196,8 +196,8 @@ $$\text{simulator/simulator.py (task-620)} \longrightarrow \text{Mosquitto MQTT 
 | :--- | :--- | :--- |
 | "AUTHENTIC / OPERATIONAL" on Sensors | **"SIMULATED TELEMETRY (12 CH)"** | Telemetry originates from Python simulator streaming to MQTT. No deployed physical mountain sensors. |
 | "Live IMD API Stream" | **"AUTHENTIC (CACHED BULLETIN)"** | Regional bulletin archive from IMD RMC Guwahati; live API key not configured. |
-| "72 hourly HDF5 granules verified" | **"AUTHENTIC (LOCAL BENCHMARK)"** | 72 HDF5 granules match GSMaP schema and provide benchmark testing; live downloads require SSO tokens. |
-| "CartoDEM 30m Full Scene" | **"AUTHENTIC (LOCAL SUBSET)"** | 120x120 float32 raster spatial subsets centered on pilot station coordinates (~3.6 km window). |
+| "72 hourly HDF5 granules verified" | **"SIMULATED"** | 72 generated HDF5 fixtures match a GSMaP-style schema; official acquisition still requires an evidenced MOSDAC download. |
+| "CartoDEM 30m Full Scene" | **"SIMULATED"** | 120x120 generated float32 terrain benchmark grids centered on pilot coordinates. |
 | "Confidence: 94%" | **"Multi-Source Agreement: High"** | Removed uncalibrated confidence percentages in favor of explainable signal agreement. |
 
 ---

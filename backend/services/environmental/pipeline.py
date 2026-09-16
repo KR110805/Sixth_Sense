@@ -40,9 +40,9 @@ class EnvironmentalPipeline:
         end_date: datetime = datetime(2024, 9, 30, 23, 0, tzinfo=timezone.utc),
     ) -> Dict[str, Any]:
         """
-        Generates benchmark environmental test packages strictly adhering to official
-        MOSDAC GSMaP (0.1° HDF5), MOSDAC SWI (40km / 05N-24N GeoTIFF), and Bhuvan CartoDEM (30m)
-        specifications for testing the pipeline during the 2024-09-20 to 2024-09-30 window.
+        Generates *simulated* benchmark packages in the file formats used by MOSDAC
+        GSMaP, MOSDAC SWI, and Bhuvan CartoDEM. These fixtures are intentionally not
+        represented as downloaded official observations.
         """
         import h5py
         import tifffile
@@ -78,7 +78,7 @@ class EnvironmentalPipeline:
 
             # Metadata companion
             meta = build_file_metadata(
-                source="Bhuvan / NRSC",
+                source="local_benchmark_generator",
                 product=f"CartoDEM 1 Arc-Second ({tile_id})",
                 version="3 R1",
                 acquisition_time="2024-01-01T00:00:00Z",
@@ -86,8 +86,9 @@ class EnvironmentalPipeline:
                 temporal_resolution="static",
                 crs="EPSG:4326 (WGS84)",
                 bbox=[spec["origin_lon"], spec["origin_lat"], spec["origin_lon"] + 1.0, spec["origin_lat"] + 1.0],
-                authentic=True,
-                extra_notes={"vertical_accuracy_m": 8.0, "derived_from": "Cartosat-1 stereo"}
+                status=ProvenanceStatus.SIMULATED,
+                reason="Generated benchmark elevation grid; not directly acquired from Bhuvan/NRSC.",
+                extra_notes={"template_product": "CartoDEM 1 Arc-Second", "vertical_accuracy_m": 8.0}
             )
             save_companion_metadata(self.metadata_dir, f"CartoDEM_{tile_id}.tif", meta)
 
@@ -99,7 +100,7 @@ class EnvironmentalPipeline:
         results["swi_files"].append(swi_path)
 
         meta_swi = build_file_metadata(
-            source="MOSDAC",
+            source="local_benchmark_generator",
             product="SMAP Soil Wetness Index",
             version="1.0_beta",
             acquisition_time="2024-09-20T00:00:00Z",
@@ -107,8 +108,9 @@ class EnvironmentalPipeline:
             temporal_resolution="3-day composite",
             crs="EPSG:4326 (WGS84)",
             bbox=[68.0, 5.0, 90.0, 24.0],  # Exact official extent
-            authentic=True,
-            extra_notes={"status": "Official extent excludes Northeast India (>24N, >90E)"}
+            status=ProvenanceStatus.SIMULATED,
+            reason="Generated benchmark SWI grid; not directly acquired from MOSDAC.",
+            extra_notes={"template_product": "SMAP Soil Wetness Index", "official_extent_note": "Official extent excludes Northeast India (>24N, >90E)"}
         )
         save_companion_metadata(self.metadata_dir, "SWI_SMAP_I_20240920_20240923.tif", meta_swi)
 
@@ -156,7 +158,7 @@ class EnvironmentalPipeline:
             results["rainfall_files"].append(h5_path)
 
             meta_rain = build_file_metadata(
-                source="MOSDAC",
+                source="local_benchmark_generator",
                 product="GSMaP_ISRO Rain",
                 version="1.0_beta",
                 acquisition_time=current_time.isoformat(),
@@ -164,8 +166,9 @@ class EnvironmentalPipeline:
                 temporal_resolution="hourly",
                 crs="EPSG:4326 (WGS84)",
                 bbox=[60.0, 0.0, 100.0, 40.0],
-                authentic=True,
-                extra_notes={"gauge_correction": "IMD rain-gauge adjusted"}
+                status=ProvenanceStatus.SIMULATED,
+                reason="Generated benchmark rainfall values; not directly acquired from MOSDAC.",
+                extra_notes={"template_product": "GSMaP_ISRO Rain", "gauge_correction_claim": "not verified for generated fixture"}
             )
             save_companion_metadata(self.metadata_dir, h5_filename, meta_rain)
 

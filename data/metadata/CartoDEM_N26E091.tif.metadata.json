@@ -1,5 +1,5 @@
 {
-  "source": "Bhuvan / NRSC",
+  "source": "local_benchmark_generator",
   "product": "CartoDEM 1 Arc-Second (N26E091)",
   "version": "3 R1",
   "acquisition_time": "2024-01-01T00:00:00Z",
@@ -12,7 +12,8 @@
     92.0,
     27.0
   ],
-  "authentic": true,
+  "status": "SIMULATED",
+  "reason": "Generated benchmark elevation grid; not directly acquired from Bhuvan/NRSC.",
   "generated_at": "2026-09-07T17:43:01.279442+00:00",
   "extra_notes": {
     "vertical_accuracy_m": 8.0,

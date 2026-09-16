@@ -17,11 +17,11 @@ class DynamicHazardEngine:
     @classmethod
     def calculate_rainfall_hazard(
         cls,
-        rainfall_1h_mm: float,
+        rainfall_1h_mm: Optional[float],
         rainfall_24h_mm: Optional[float] = None,
         rainfall_72h_mm: Optional[float] = None,
         intensity_trend: str = "STEADY",
-    ) -> float:
+    ) -> Optional[float]:
         """
         Normalized rainfall hazard in [0.0, 1.0].
         Thresholds derived from IMD / GSI landslide triggering benchmarks in NER:
@@ -29,12 +29,19 @@ class DynamicHazardEngine:
         - 24h accumulation: 200 mm (critical triggering threshold)
         - 72h accumulation: 350 mm (deep antecedent pore saturation)
         """
-        r1 = min(1.0, max(0.0, rainfall_1h_mm / 40.0))
-        r24 = min(1.0, max(0.0, (rainfall_24h_mm or 0.0) / 200.0))
-        r72 = min(1.0, max(0.0, (rainfall_72h_mm or 0.0) / 350.0))
-
-        # Base combination: 35% 1h rate, 40% 24h accumulation, 25% 72h antecedent
-        combined = (0.35 * r1) + (0.40 * r24) + (0.25 * r72)
+        components = []
+        if rainfall_1h_mm is not None:
+            components.append((min(1.0, max(0.0, rainfall_1h_mm / 40.0)), 0.35))
+        if rainfall_24h_mm is not None:
+            components.append((min(1.0, max(0.0, rainfall_24h_mm / 200.0)), 0.40))
+        if rainfall_72h_mm is not None:
+            components.append((min(1.0, max(0.0, rainfall_72h_mm / 350.0)), 0.25))
+        if not components:
+            return None
+        # Missing windows are excluded rather than converted to zero; retain the
+        # intended relative weights by normalizing over the evidence that exists.
+        active_weight = sum(weight for _, weight in components)
+        combined = sum(value * weight for value, weight in components) / active_weight
 
         # Trend bonus
         if intensity_trend == "ACCELERATING":
@@ -47,11 +54,11 @@ class DynamicHazardEngine:
     @classmethod
     def calculate_ground_hazard(
         cls,
-        movement_mm: float,
-        tilt_deg: float,
-        pore_pressure_kpa: float,
-        vibration_g: float,
-    ) -> float:
+        movement_mm: Optional[float],
+        tilt_deg: Optional[float],
+        pore_pressure_kpa: Optional[float],
+        vibration_g: Optional[float],
+    ) -> Optional[float]:
         """
         Normalized geotechnical hazard in [0.0, 1.0].
         Thresholds derived from slope stability extensometer & tiltmeter baselines:
@@ -60,19 +67,19 @@ class DynamicHazardEngine:
         - Pore water pressure: 35.0 kPa (hydrostatic destabilization)
         - Micro-vibration: 0.40 g (precursory micro-seismicity / shear acoustic emissions)
         """
-        norm_mov = min(1.0, max(0.0, movement_mm / 20.0))
-        excess_tilt = max(0.0, tilt_deg - 0.5)
-        norm_tilt = min(1.0, excess_tilt / 4.5)
-        excess_pore = max(0.0, pore_pressure_kpa - 8.0)
-        norm_pore = min(1.0, excess_pore / 27.0)
-        norm_vib = min(1.0, max(0.0, vibration_g / 0.40))
-
-        combined = (
-            (0.40 * norm_mov) +
-            (0.30 * norm_tilt) +
-            (0.20 * norm_pore) +
-            (0.10 * norm_vib)
-        )
+        components = []
+        if movement_mm is not None:
+            components.append((min(1.0, max(0.0, movement_mm / 20.0)), 0.40))
+        if tilt_deg is not None:
+            components.append((min(1.0, max(0.0, tilt_deg - 0.5) / 4.5), 0.30))
+        if pore_pressure_kpa is not None:
+            components.append((min(1.0, max(0.0, pore_pressure_kpa - 8.0) / 27.0), 0.20))
+        if vibration_g is not None:
+            components.append((min(1.0, max(0.0, vibration_g / 0.40)), 0.10))
+        if not components:
+            return None
+        active_weight = sum(weight for _, weight in components)
+        combined = sum(value * weight for value, weight in components) / active_weight
         return round(float(min(1.0, max(0.0, combined))), 4)
 
     @classmethod

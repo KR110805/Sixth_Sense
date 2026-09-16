@@ -171,6 +171,22 @@ class AlertService:
             mqtt_published=mqtt_sent,
         )
 
+    def silence_alarm(self) -> Dict[str, Any]:
+        """Silences the audio siren/buzzer without marking the alert as acknowledged."""
+        self.is_muted = True
+        logger.info("Alarm audio silenced by operator.")
+        if self.client and self._connected:
+            try:
+                self.client.publish("ner/alarms/silence", json.dumps({"action": "SILENCE", "timestamp": datetime.now(timezone.utc).isoformat()}), qos=1)
+            except Exception as e:
+                logger.error(f"Failed to publish silence to MQTT: {e}")
+        return {
+            "status": "SILENCED",
+            "is_muted": True,
+            "alarm_state": self.current_alarm_state,
+            "active_alert_id": self.active_alert.alert_id if self.active_alert else None,
+        }
+
     def get_status(self) -> AlarmStatusResponse:
         now = time.time()
         # Physical ESP32 considered connected if seen within 15 seconds

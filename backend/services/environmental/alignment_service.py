@@ -98,10 +98,11 @@ class EnvironmentalAlignmentService:
         # 4. Construct Provenance Block
         provenance = {
             "rainfall": {
-                "source": "MOSDAC",
+                "source": "local_benchmark_generator",
                 "product": "GSMaP_ISRO Rain",
                 "version": "1.0_beta",
-                "status": ProvenanceStatus.AUTHENTIC.value,
+                "status": ProvenanceStatus.SIMULATED.value,
+                "reason": "Generated benchmark rainfall values; not directly acquired from MOSDAC.",
                 "spatial_resolution": "0.1° × 0.1° (~10 km grid)",
                 "spatial_alignment": f"Nearest grid cell covering ({lat:.4f}°N, {lon:.4f}°E)",
                 "temporal_resolution": "hourly",
@@ -123,10 +124,11 @@ class EnvironmentalAlignmentService:
                 "data_age_hours": soil_feats["data_age_hours"],
             },
             "terrain": {
-                "source": "Bhuvan / NRSC",
+                "source": "local_benchmark_generator",
                 "product": "CartoDEM 1 Arc-Second",
                 "version": "3 R1",
-                "status": ProvenanceStatus.AUTHENTIC.value,
+                "status": ProvenanceStatus.SIMULATED.value,
+                "reason": "Generated benchmark terrain grid; not directly acquired from Bhuvan/NRSC.",
                 "spatial_resolution": "1 arc-second (~30 m)",
                 "spatial_alignment": f"Horn 3x3 local finite difference from tile {site['dem_tile']}",
                 "temporal_resolution": "static",

@@ -119,8 +119,8 @@ class TimeSeriesAnomalyDetector:
                     is_anomaly=is_anomaly,
                     features_used=active_keys,
                     data_quality="HIGH",
-                    provenance="MACHINE_LEARNING (IsolationForest)",
-                    method=f"IsolationForest (n={sample_count})",
+                    provenance="UNSUPERVISED_ANOMALY_DETECTION (IsolationForest)",
+                    method=f"Unsupervised Anomaly Detection: IsolationForest (n={sample_count})",
                 )
             except Exception:
                 pass  # Fallback to statistical detector

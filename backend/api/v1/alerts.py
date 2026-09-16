@@ -67,6 +67,12 @@ async def acknowledge_alert_by_id(
     return alert_service.acknowledge_alert(req)
 
 
+@router.post("/silence", summary="Silence audio alarm without acknowledging alert")
+async def silence_alarm():
+    """Silences the audible buzzer/siren on the dashboard and physical/virtual alarm without marking the alert as acknowledged."""
+    return alert_service.silence_alarm()
+
+
 @router.post("/acknowledge", response_model=AlertAcknowledgeResponse, summary="Acknowledge and mute active alarm")
 async def acknowledge_alert(
     request: Optional[AlertAcknowledgeRequest] = Body(None),

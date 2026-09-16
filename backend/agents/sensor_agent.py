@@ -28,21 +28,28 @@ class SensorAgent(BaseEnvironmentalAgent):
         readings = context.sensor_readings or []
         latest = readings[0] if readings else {}
 
-        movement = float(ground.get("movement_mm", latest.get("displacement_mm", 0.0)))
-        pore_pressure = float(ground.get("pore_pressure_kpa", latest.get("pore_pressure_kpa", 10.0)))
-        tilt = float(ground.get("tilt_deg", latest.get("tilt_degrees", 0.5)))
-        vibration = float(ground.get("vibration_g", latest.get("vibration_g", 0.02)))
-        anomaly_score = float(ground.get("anomaly_score", 0.0))
+        movement = ground.get("movement_mm", latest.get("displacement_mm"))
+        pore_pressure = ground.get("pore_pressure_kpa", latest.get("pore_pressure_kpa"))
+        tilt = ground.get("tilt_deg", latest.get("tilt_degrees"))
+        vibration = ground.get("vibration_g", latest.get("vibration_g"))
+        anomaly_score = ground.get("anomaly_score")
+        if all(value is None for value in (movement, pore_pressure, tilt, vibration)):
+            return self.build_empty_evidence(
+                location=location,
+                status="UNAVAILABLE",
+                source_status="UNAVAILABLE",
+                reason="No sensor observations are available; no nominal telemetry values were substituted.",
+            )
 
         # Check telemetry freshness / staleness
         is_stale = bool(context.metadata.get("is_telemetry_stale", False))
 
         observations = [
-            {"parameter": "borehole_displacement", "value": round(movement, 2), "units": "mm", "source": "Extensometer (Simulated Telemetry)"},
-            {"parameter": "pore_water_pressure", "value": round(pore_pressure, 2), "units": "kPa", "source": "Piezometer (Simulated Telemetry)"},
-            {"parameter": "slope_inclinometer_tilt", "value": round(tilt, 2), "units": "degrees (°)", "source": "Inclinometer (Simulated Telemetry)"},
-            {"parameter": "triaxial_vibration", "value": round(vibration, 3), "units": "g (acceleration)", "source": "Geophone (Simulated Telemetry)"},
-            {"parameter": "kinematic_anomaly_score", "value": round(anomaly_score, 3), "units": "score [0-1]", "source": "Isolation Forest ML"},
+            {"parameter": "borehole_displacement", "value": round(movement, 2) if movement is not None else None, "units": "mm", "source": "Extensometer (Simulated Telemetry)"},
+            {"parameter": "pore_water_pressure", "value": round(pore_pressure, 2) if pore_pressure is not None else None, "units": "kPa", "source": "Piezometer (Simulated Telemetry)"},
+            {"parameter": "slope_inclinometer_tilt", "value": round(tilt, 2) if tilt is not None else None, "units": "degrees (°)", "source": "Inclinometer (Simulated Telemetry)"},
+            {"parameter": "triaxial_vibration", "value": round(vibration, 3) if vibration is not None else None, "units": "g (acceleration)", "source": "Geophone (Simulated Telemetry)"},
+            {"parameter": "kinematic_anomaly_score", "value": round(anomaly_score, 3) if anomaly_score is not None else None, "units": "anomaly score [0-1]", "source": "Isolation Forest anomaly detection"},
         ]
 
         derived_features = []
@@ -56,18 +63,22 @@ class SensorAgent(BaseEnvironmentalAgent):
             derived_features.append("stale_sensor_telemetry_warning")
 
         # Kinematic feature derivation
-        if movement >= 5.0 or anomaly_score >= 0.7:
+        if (movement is not None and movement >= 5.0) or (anomaly_score is not None and anomaly_score >= 0.7):
             derived_features.append("severe_shear_strain_displacement")
             evidence_strength = "HIGH"
-            signal_text = f"Simulated telemetry shows significant slope displacement (+{movement:.1f} mm) and high kinematic anomaly score ({anomaly_score:.2f})."
-        elif movement >= 2.0 or pore_pressure >= 20.0 or tilt >= 2.0:
+            movement_text = f"+{movement:.1f} mm" if movement is not None else "unavailable displacement"
+            anomaly_text = f"{anomaly_score:.2f}" if anomaly_score is not None else "unavailable anomaly score"
+            signal_text = f"Simulated telemetry shows significant kinematic evidence (movement: {movement_text}; anomaly score: {anomaly_text})."
+        elif (movement is not None and movement >= 2.0) or (pore_pressure is not None and pore_pressure >= 20.0) or (tilt is not None and tilt >= 2.0):
             derived_features.append("moderate_creep_and_pore_pressure_elevation")
             evidence_strength = "MEDIUM"
-            signal_text = f"Simulated telemetry exhibits moderate creep (+{movement:.1f} mm) or elevated pore pressure ({pore_pressure:.1f} kPa)."
+            movement_text = f"+{movement:.1f} mm" if movement is not None else "unavailable"
+            pore_text = f"{pore_pressure:.1f} kPa" if pore_pressure is not None else "unavailable"
+            signal_text = f"Simulated telemetry exhibits moderate kinematic evidence (movement: {movement_text}; pore pressure: {pore_text})."
         else:
             derived_features.append("baseline_quiescent_kinematics")
             evidence_strength = "LOW"
-            signal_text = f"Simulated telemetry is within quiescent baseline limits (movement: {movement:.1f} mm, pore pressure: {pore_pressure:.1f} kPa)."
+            signal_text = "Available simulated telemetry has no elevated kinematic threshold exceedance."
 
         signals = [{
             "name": "Geotechnical Kinematic Activity",
@@ -87,7 +98,7 @@ class SensorAgent(BaseEnvironmentalAgent):
             derived_features=derived_features,
             signals=signals,
             evidence_strength=evidence_strength,
-            data_completeness=100.0 if not is_stale else 70.0,
+            data_completeness=(round(100.0 * sum(value is not None for value in (movement, pore_pressure, tilt, vibration)) / 4, 1) if not is_stale else 70.0),
             limitations=limitations,
             provenance={
                 "source": "Python IoT Telemetry Simulator",

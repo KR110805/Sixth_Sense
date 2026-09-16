@@ -68,7 +68,12 @@ PILOT_COORDS = {
 
 async def _persist_assessment(assessment, db: AsyncSession):
     try:
-        lat, lon = PILOT_COORDS.get(assessment.location.lower(), (26.0, 91.0))
+        coordinates = PILOT_COORDS.get(assessment.location.lower())
+        if coordinates is None:
+            # This API persists only registered pilot locations; do not invent a
+            # geographic point for an unknown assessment.
+            return
+        lat, lon = coordinates
         geom_wkt = f"SRID=4326;POINT({lon} {lat})"
         factors_json = [f.model_dump() for f in assessment.top_contributing_factors]
         features_json = assessment.fused_features or {}

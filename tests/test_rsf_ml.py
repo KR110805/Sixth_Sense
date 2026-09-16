@@ -14,7 +14,7 @@ Verifies:
 10. Prediction script functionality
 11. Probabilities and warning scores are properly bounded
 12. Missing values are handled robustly
-13. Provenance guarantee ('RSF_RECONSTRUCTED')
+13. Provenance guarantee ('RECONSTRUCTED')
 14. Existing risk engine and static susceptibility remain unchanged
 """
 
@@ -147,7 +147,7 @@ class TestRSFEarlyWarningML(unittest.TestCase):
         self.assertEqual(schema["model_name"], "RandomForest")
         self.assertEqual(schema["warning_horizon"], "3h")
         self.assertEqual(schema["feature_count"], 32)
-        self.assertEqual(schema["provenance"], "RSF_RECONSTRUCTED")
+        self.assertEqual(schema["provenance"], "RECONSTRUCTED")
         self.assertEqual(len(schema["training_event_ids"]), 11)
 
     def test_09_model_artifact_trains_and_loads(self):
@@ -170,7 +170,10 @@ class TestRSFEarlyWarningML(unittest.TestCase):
         from ml.rsf_predict import get_rsf_predictor
 
         predictor = get_rsf_predictor()
-        res = predictor.predict({
+        # A full vector is required; omitted physical variables must not be
+        # replaced by nominal values in production inference.
+        observation = {name: 0.0 for name in predictor.feature_names}
+        observation.update({
             "rainfall_mm_hr": 25.0,
             "rainfall_acc_24h": 120.0,
             "pore_pressure_kpa": 6.8,
@@ -178,46 +181,45 @@ class TestRSFEarlyWarningML(unittest.TestCase):
             "velocity_diff_30m": 0.5,
             "cum_slip_mm": 15.0,
         })
+        res = predictor.predict(observation)
 
         self.assertIn("warning_score", res)
         self.assertIn("risk_level", res)
         self.assertIn("model_probability", res)
         self.assertIn("warning_horizon", res)
         self.assertIn("top_factors", res)
-        self.assertEqual(res["provenance"], "RSF_RECONSTRUCTED")
+        self.assertEqual(res["provenance"], "RECONSTRUCTED")
 
     def test_11_probabilities_and_scores_bounded(self):
         """Verify scores are within [0, 100] and probabilities within [0, 1]."""
         from ml.rsf_predict import get_rsf_predictor
         predictor = get_rsf_predictor()
 
-        res = predictor.predict({})
-        self.assertGreaterEqual(res["warning_score"], 0.0)
-        self.assertLessEqual(res["warning_score"], 100.0)
-        self.assertGreaterEqual(res["model_probability"], 0.0)
-        self.assertLessEqual(res["model_probability"], 1.0)
-        self.assertIn(res["risk_level"], ["LOW", "MODERATE", "HIGH", "CRITICAL"])
+        with self.assertRaisesRegex(ValueError, "UNAVAILABLE"):
+            predictor.predict({})
 
     def test_12_missing_values_handled(self):
         """Verify predictor handles empty or incomplete observations without crashing."""
         from ml.rsf_predict import get_rsf_predictor
         predictor = get_rsf_predictor()
 
-        # Completely empty observation
-        res = predictor.predict({})
-        self.assertEqual(res["data_completeness"], 0.0)
-        self.assertEqual(res["risk_level"], "LOW")
+        # Completely empty observation is explicitly unavailable, not a stable
+        # baseline assembled from fabricated physical values.
+        with self.assertRaisesRegex(ValueError, "No physical baseline values were substituted"):
+            predictor.predict({})
 
     def test_13_provenance_preserved(self):
-        """Verify provenance is strictly 'RSF_RECONSTRUCTED' across predictor and schema."""
+        """Verify public RSF provenance is strictly 'RECONSTRUCTED'."""
         schema_path = MODELS_DIR / "rsf_feature_schema.json"
         with open(schema_path, "r") as f:
             schema = json.load(f)
-        self.assertEqual(schema["provenance"], "RSF_RECONSTRUCTED")
+        self.assertEqual(schema["provenance"], "RECONSTRUCTED")
 
         from ml.rsf_predict import get_rsf_predictor
-        res = get_rsf_predictor().predict({})
-        self.assertEqual(res["provenance"], "RSF_RECONSTRUCTED")
+        predictor = get_rsf_predictor()
+        observation = {name: 0.0 for name in predictor.feature_names}
+        res = predictor.predict(observation)
+        self.assertEqual(res["provenance"], "RECONSTRUCTED")
 
     def test_14_existing_risk_engine_unchanged(self):
         """Verify backend/services/risk_engine.py is present and unmodified."""

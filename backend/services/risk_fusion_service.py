@@ -136,12 +136,12 @@ def _detect_conflicts(scores: dict) -> List[ConflictFlag]:
 # ─── Risk Level Classification ───────────────────────────────────
 
 def _classify_risk_level(score: float) -> str:
-    """Classify risk score into operational alert tiers."""
-    if score >= 80.0:
+    """Classify risk score into operational alert tiers based on canonical SIH26001 thresholds."""
+    if score > 75.0:
         return "CRITICAL"
-    elif score >= 60.0:
+    elif score > 50.0:
         return "HIGH"
-    elif score >= 30.0:
+    elif score > 20.0:
         return "MODERATE"
     else:
         return "LOW"

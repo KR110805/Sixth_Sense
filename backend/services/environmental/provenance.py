@@ -47,7 +47,8 @@ def build_file_metadata(
     temporal_resolution: str,
     crs: str,
     bbox: List[float],
-    authentic: bool,
+    status: ProvenanceStatus,
+    reason: Optional[str] = None,
     extra_notes: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Generates standardized companion metadata structure for imported raw files."""
@@ -60,9 +61,11 @@ def build_file_metadata(
         "temporal_resolution": temporal_resolution,
         "crs": crs,
         "bbox": bbox,
-        "authentic": authentic,
+        "status": status.value,
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
+    if reason:
+        meta["reason"] = reason
     if extra_notes:
         meta["extra_notes"] = extra_notes
     return meta

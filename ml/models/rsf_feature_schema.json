@@ -284,5 +284,5 @@
     "t_peak_PP_date"
   ],
   "class_weighting_configuration": "balanced_inverse_prevalence",
-  "provenance": "RSF_RECONSTRUCTED"
+  "provenance": "RECONSTRUCTED"
 }
