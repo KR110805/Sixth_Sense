@@ -234,9 +234,18 @@ class AlertDecisionService:
 
             drivers = self._extract_drivers(fusion)
             fusion_sources = {
-                "susceptibility": any(c.source == "susceptibility" and c.available for c in fusion.evidence_contributions),
-                "rsf": any(c.source == "rsf_early_warning" and c.available for c in fusion.evidence_contributions),
-                "environment": any(c.source == "environmental" and c.available for c in fusion.evidence_contributions),
+                "susceptibility": any(
+                    c.available and c.source in {"susceptibility", "terrain"}
+                    for c in fusion.evidence_contributions
+                ),
+                "rsf": any(
+                    c.available and c.source in {"rsf_early_warning", "ground"}
+                    for c in fusion.evidence_contributions
+                ),
+                "environment": any(
+                    c.available and c.source in {"environmental", "rainfall", "soil", "satellite"}
+                    for c in fusion.evidence_contributions
+                ),
             }
 
             alert = AlertPayload(

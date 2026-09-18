@@ -95,7 +95,8 @@ services:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
-      - ./data:/data:ro
+      - ./ml:/app/ml:ro
+      - ./data:/data
     depends_on:
       db:
         condition: service_healthy

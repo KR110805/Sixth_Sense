@@ -232,9 +232,16 @@ class RiskModelEngine:
             try:
                 from services.alert_decision_service import alert_decision_service
                 from schemas.risk_fusion import FusionResponse, EvidenceContribution, DataQualityReport
+                source_map = {
+                    "Terrain Morphometry & Slope Susceptibility": "susceptibility",
+                    "Precipitation & Antecedent Accumulation": "environmental",
+                    "Geotechnical Movement & Pore Pressure": "rsf_early_warning",
+                    "Regional Soil Wetness Index": "environmental",
+                    "Satellite Surface Change": "environmental",
+                }
                 ev_contribs = [
                     EvidenceContribution(
-                        source=f.name,
+                        source=source_map.get(f.name, f.name),
                         raw_score=f.score_contribution,
                         weight=f.weight_pct / 100.0,
                         active_weight=f.weight_pct / 100.0,

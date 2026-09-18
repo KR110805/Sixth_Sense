@@ -21,7 +21,7 @@ def main():
     print("SIH26001 - PHASE 4.1 ENVIRONMENTAL DATA PIPELINE")
     print("==================================================")
 
-    pipeline = EnvironmentalPipeline(data_root="data")
+    pipeline = EnvironmentalPipeline(data_root="/data")
 
     # Step 1: Generate Benchmark Packages strictly conforming to official specs
     print("\n[1/3] Generating official schema benchmark datasets (2024-09-20 to 2024-09-23)...")
