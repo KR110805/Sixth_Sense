@@ -74,3 +74,6 @@ postgres_data/
 .agent/
 .agents/
 skills-lock.json
+
+# Frontend production environment
+frontend/.env.production
