@@ -15,7 +15,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-sih26001_db}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
@@ -35,7 +35,7 @@ services:
     container_name: sih26001_mosquitto
     restart: unless-stopped
     ports:
-      - "${MQTT_PORT:-1883}:1883"
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
     volumes:
       - ./workflows/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     healthcheck:
@@ -58,7 +58,7 @@ services:
     environment:
       TZ: Asia/Kolkata
     ports:
-      - "${NODERED_PORT:-1880}:1880"
+      - "127.0.0.1:${NODERED_PORT:-1880}:1880"
     volumes:
       - nodered_data:/data
       - ./workflows/node-red/flows.json:/data/flows.json
@@ -92,7 +92,7 @@ services:
       MQTT_HOST: mosquitto
       MQTT_PORT: 1883
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
       - ./ml:/app/ml:ro
