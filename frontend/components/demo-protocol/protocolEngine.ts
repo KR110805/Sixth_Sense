@@ -35,14 +35,24 @@ function evaluateCondition(
   }
 }
 
+export interface ProtocolSimulationOptions {
+  demoRiskScore?: number;
+  targetPhase?: 1 | 2;
+}
+
 /**
  * Run the protocol simulation across the node graph.
+ * Supports multi-phase demo simulation (Phase 1 WARNING -> Phase 2 HIGH ALERT).
  * Returns updated nodes + edges + simulation result.
  */
 export function runProtocolSimulation(
   nodes: Node<ProtocolNodeData>[],
-  edges: Edge[]
+  edges: Edge[],
+  options?: ProtocolSimulationOptions
 ): { nodes: Node<ProtocolNodeData>[]; edges: Edge[]; result: SimulationResult } {
+  const targetPhase = options?.targetPhase ?? 2;
+  const demoRiskScore = options?.demoRiskScore ?? (targetPhase === 2 ? 80 : 68);
+
   const nodeMap = new Map(nodes.map((n) => [n.id, { ...n, data: { ...n.data } }]));
   const edgeMap = new Map(edges.map((e) => [e.id, { ...e }]));
   const steps: SimulationStep[] = [];
@@ -53,14 +63,17 @@ export function runProtocolSimulation(
   for (const ds of dataSources) {
     const node = nodeMap.get(ds.id)!;
     node.data.result = "PASS";
-    steps.push({ nodeId: ds.id, result: "PASS", value: ds.data.value });
+    if (ds.id === "risk-score") {
+      node.data.value = demoRiskScore;
+      node.data.isElevated = demoRiskScore > 75;
+    }
+    steps.push({ nodeId: ds.id, result: "PASS", value: node.data.value });
   }
 
   // Step 2: Evaluate condition nodes
   const conditionNodes = nodes.filter((n) => n.data.category === "condition");
   for (const cn of conditionNodes) {
     const node = nodeMap.get(cn.id)!;
-    // Find the incoming edge to determine source data node
     const inEdge = edges.find((e) => e.target === cn.id);
     if (inEdge) {
       const sourceNode = nodeMap.get(inEdge.source);
@@ -69,7 +82,6 @@ export function runProtocolSimulation(
       node.data.result = pass ? "PASS" : "FAIL";
       node.data.value = value;
 
-      // Animate the edge
       const edge = edgeMap.get(inEdge.id);
       if (edge) edge.animated = true;
 
@@ -81,45 +93,52 @@ export function runProtocolSimulation(
   }
 
   // Step 3: Evaluate decision nodes
-  const decisionNodes = nodes.filter((n) => n.data.category === "decision");
-  for (const dn of decisionNodes) {
-    const node = nodeMap.get(dn.id)!;
-    // Find all incoming edges
-    const inEdges = edges.filter((e) => e.target === dn.id);
+  // Phase 1 Warning Decision
+  const warningNode = nodeMap.get("warning-decision");
+  let phase1Triggered = false;
+  if (warningNode) {
+    const inEdges = edges.filter((e) => e.target === "warning-decision");
     const sourceResults = inEdges.map((e) => {
       const src = nodeMap.get(e.source);
       return src?.data.result === "PASS";
     });
-
-    let pass: boolean;
-    if (node.data.operator === "AND") {
-      pass = sourceResults.length > 0 && sourceResults.every(Boolean);
-    } else if (node.data.operator === "OR") {
-      pass = sourceResults.some(Boolean);
-    } else if (node.data.operator === ">") {
-      // For escalation: check risk score > threshold
-      const sourceNode = inEdges.length > 0 ? nodeMap.get(inEdges[0].source) : null;
-      const value = typeof sourceNode?.data.value === "number" ? sourceNode.data.value : 0;
-      pass = evaluateCondition(">", value, node.data.threshold);
-    } else {
-      pass = sourceResults.some(Boolean);
-    }
-
-    node.data.result = pass ? "PASS" : "FAIL";
-
-    // Animate incoming edges
+    phase1Triggered = sourceResults.length > 0 && sourceResults.every(Boolean);
+    warningNode.data.result = phase1Triggered ? "PASS" : "FAIL";
     for (const e of inEdges) {
       const edge = edgeMap.get(e.id);
-      if (edge) edge.animated = true;
+      if (edge) edge.animated = phase1Triggered;
     }
+    steps.push({ nodeId: "warning-decision", result: phase1Triggered ? "PASS" : "FAIL" });
+  }
 
-    steps.push({ nodeId: dn.id, result: pass ? "PASS" : "FAIL" });
+  // Phase 2 Escalation Decision
+  const escalationNode = nodeMap.get("escalation-decision");
+  let phase2Triggered = false;
+  if (escalationNode) {
+    const inEdges = edges.filter((e) => e.target === "escalation-decision");
+    if (targetPhase === 1) {
+      // During Phase 1 execution, escalation decision is pending / evaluating
+      escalationNode.data.result = "PENDING";
+      for (const e of inEdges) {
+        const edge = edgeMap.get(e.id);
+        if (edge) edge.animated = false;
+      }
+      steps.push({ nodeId: "escalation-decision", result: "PENDING" });
+    } else {
+      // In Phase 2: evaluate demo risk score > threshold (80 > 75 -> PASS)
+      const sourceNode = inEdges.length > 0 ? nodeMap.get(inEdges[0].source) : null;
+      const value = typeof sourceNode?.data.value === "number" ? sourceNode.data.value : demoRiskScore;
+      phase2Triggered = evaluateCondition(">", value, escalationNode.data.threshold);
+      escalationNode.data.result = phase2Triggered ? "PASS" : "FAIL";
+      for (const e of inEdges) {
+        const edge = edgeMap.get(e.id);
+        if (edge) edge.animated = phase2Triggered;
+      }
+      steps.push({ nodeId: "escalation-decision", result: phase2Triggered ? "PASS" : "FAIL" });
+    }
   }
 
   // Step 4: Evaluate action nodes
-  const phase1Triggered = nodeMap.get("warning-decision")?.data.result === "PASS";
-  const phase2Triggered = nodeMap.get("escalation-decision")?.data.result === "PASS";
-
   const actionNodes = nodes.filter((n) => n.data.category === "action");
   for (const an of actionNodes) {
     const node = nodeMap.get(an.id)!;
@@ -132,11 +151,9 @@ export function runProtocolSimulation(
     node.data.result = sourceTriggered ? "PASS" : "INACTIVE";
 
     // Animate edges to active actions
-    if (sourceTriggered) {
-      for (const e of inEdges) {
-        const edge = edgeMap.get(e.id);
-        if (edge) edge.animated = true;
-      }
+    for (const e of inEdges) {
+      const edge = edgeMap.get(e.id);
+      if (edge) edge.animated = sourceTriggered;
     }
 
     steps.push({ nodeId: an.id, result: sourceTriggered ? "PASS" : "INACTIVE" });
@@ -144,13 +161,15 @@ export function runProtocolSimulation(
 
   // Warnings
   if (phase1Triggered) {
-    warnings.push("PHASE 1 WARNING triggered — conditions met for monitoring alert");
+    warnings.push("Phase 1: WARNING TRIGGERED — Environmental thresholds exceeded (Rainfall > 150mm, Soil > 0.7, Creep > 1.5mm/h).");
   }
   if (phase2Triggered) {
-    warnings.push("PHASE 2 HIGH ALERT + SIREN triggered — risk above critical threshold");
-  }
-  if (!phase1Triggered && !phase2Triggered) {
-    warnings.push("No alert conditions met — all thresholds below trigger levels");
+    warnings.push(`Phase 2: HIGH ALERT TRIGGERED — Fused risk score (${demoRiskScore}) crossed critical threshold (>75).`);
+    warnings.push("Authoritative demo alert dispatched to backend. FCM alert sent to Android for physical siren activation.");
+  } else if (targetPhase === 1) {
+    warnings.push("Phase 2: ESCALATION PENDING — Evaluating threshold for critical alert...");
+  } else {
+    warnings.push("No critical alert conditions met — risk score below escalation threshold.");
   }
 
   return {
@@ -167,7 +186,7 @@ export function runProtocolSimulation(
 }
 
 /**
- * Reset all nodes to PENDING and edges to non-animated.
+ * Reset all nodes to PENDING and edges to non-animated, restoring baseline score 68.
  */
 export function resetProtocol(
   nodes: Node<ProtocolNodeData>[],
@@ -178,7 +197,9 @@ export function resetProtocol(
       ...n,
       data: {
         ...n.data,
+        value: n.id === "risk-score" ? 68 : n.data.value,
         result: n.data.category === "action" ? "INACTIVE" : "PENDING",
+        isElevated: false,
       },
     })),
     edges: edges.map((e) => ({ ...e, animated: false })),

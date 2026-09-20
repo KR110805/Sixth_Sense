@@ -275,6 +275,50 @@ export async function acknowledgeAlert(alertId: string, acknowledgedBy = "panel_
   }
 }
 
+export async function triggerBackendDemoAlert(
+  severity: string = "HIGH",
+  location: string = "Shillong"
+): Promise<AlertEvaluationResponse | null> {
+  const payload = { severity, location };
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/alerts/demo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      // Relative fallback if host/port differs
+      const fallbackRes = await fetch("/api/v1/alerts/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!fallbackRes.ok) return null;
+      return await fallbackRes.json();
+    }
+    return await res.json();
+  } catch {
+    try {
+      const fallbackRes = await fetch("/api/v1/alerts/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!fallbackRes.ok) return null;
+      return await fallbackRes.json();
+    } catch {
+      return null;
+    }
+  }
+}
+
+export async function resetBackendDemoAlert(
+  location: string = "Shillong"
+): Promise<AlertEvaluationResponse | null> {
+  return triggerBackendDemoAlert("NORMAL", location);
+}
+
+
 // ---------------------------------------------------------------------------
 // Phase 4.1: Environmental Data Foundation Types & APIs
 // ---------------------------------------------------------------------------

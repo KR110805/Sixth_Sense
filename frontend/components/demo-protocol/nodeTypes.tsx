@@ -69,9 +69,16 @@ function ProtocolNodeComponent({ data, selected }: NodeProps) {
 
       {/* Value / Threshold display */}
       {category === "data-source" && nodeData.value !== undefined && (
-        <div className="text-[18px] font-bold text-stitch-text-primary leading-none mb-1">
-          {nodeData.value}
-          <span className="text-[11px] font-normal text-stitch-text-muted ml-1">{nodeData.unit}</span>
+        <div className="flex items-baseline gap-1.5 mb-1">
+          <div className={`text-[18px] font-bold leading-none ${nodeData.isElevated ? "text-red-700" : "text-stitch-text-primary"}`}>
+            {nodeData.value}
+            <span className="text-[11px] font-normal text-stitch-text-muted ml-1">{nodeData.unit}</span>
+          </div>
+          {nodeData.isElevated && (
+            <span className="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-red-100 text-red-700 border border-red-300 animate-pulse">
+              DEMO ELEVATED
+            </span>
+          )}
         </div>
       )}
 
@@ -94,8 +101,16 @@ function ProtocolNodeComponent({ data, selected }: NodeProps) {
       )}
 
       {/* Result badge */}
-      <div className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border inline-block ${RESULT_STYLES[result]}`}>
-        {result}
+      <div
+        className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border inline-block ${
+          isHighAlert
+            ? "bg-red-200 text-red-900 border-red-400 font-extrabold"
+            : isWarning
+            ? "bg-amber-200 text-amber-900 border-amber-400 font-extrabold"
+            : RESULT_STYLES[result] || RESULT_STYLES.PENDING
+        }`}
+      >
+        {isAction && isActive ? "ACTIVE / PASS" : result}
       </div>
 
       {/* Output handle */}

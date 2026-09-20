@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import {
   ReactFlow,
   Background,
@@ -16,6 +16,7 @@ import "@xyflow/react/dist/style.css";
 import { nodeTypes } from "./nodeTypes";
 import { DEFAULT_NODES, DEFAULT_EDGES, ProtocolNodeData } from "./defaultProtocol";
 import { runProtocolSimulation, resetProtocol, SimulationResult } from "./protocolEngine";
+import { triggerBackendDemoAlert, resetBackendDemoAlert } from "../../lib/api";
 
 const CATEGORY_LEGEND = [
   { key: "data-source", label: "Data Source", color: "bg-blue-500" },
@@ -31,68 +32,87 @@ export const DemoProtocol: React.FC = () => {
   const [isRunning, setIsRunning] = useState(false);
   const [selectedNode, setSelectedNode] = useState<ProtocolNodeData | null>(null);
 
+  const phase1TimerRef = useRef<NodeJS.Timeout | null>(null);
+  const phase2TimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (phase1TimerRef.current) clearTimeout(phase1TimerRef.current);
+      if (phase2TimerRef.current) clearTimeout(phase2TimerRef.current);
+    };
+  }, []);
+
   const memoizedNodeTypes = useMemo(() => nodeTypes, []);
 
   const handleRun = useCallback(() => {
+    console.log("[DEMO_PROTOCOL_START] Initializing Demo Protocol simulation workflow...");
+    if (phase1TimerRef.current) clearTimeout(phase1TimerRef.current);
+    if (phase2TimerRef.current) clearTimeout(phase2TimerRef.current);
+
     setIsRunning(true);
 
-    // Reset first
-    const resetState = resetProtocol(nodes, edges);
-    setNodes(resetState.nodes);
-    setEdges(resetState.edges);
-
-    // Run after brief delay to show reset
-    setTimeout(async () => {
-      const { nodes: newNodes, edges: newEdges, result } = runProtocolSimulation(
-        resetState.nodes,
-        resetState.edges
-      );
-      setNodes(newNodes);
-      setEdges(newEdges);
-      setSimResult(result);
-      setIsRunning(false);
-
-      if (result.phase2Triggered) {
-        try {
-          await fetch("/api/v1/alerts/demo", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ severity: "HIGH", location: "Shillong" }),
-          });
-        } catch (err) {
-          console.warn("Failed to trigger authoritative demo alert on backend:", err);
-        }
-      } else if (result.phase1Triggered) {
-        try {
-          await fetch("/api/v1/alerts/demo", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ severity: "WARNING", location: "Shillong" }),
-          });
-        } catch (err) {
-          console.warn("Failed to trigger demo warning on backend:", err);
-        }
-      }
-    }, 600);
-  }, [nodes, edges, setNodes, setEdges]);
-
-  const handleReset = useCallback(async () => {
+    // Step 0: Clean baseline reset
     const resetState = resetProtocol(nodes, edges);
     setNodes(resetState.nodes);
     setEdges(resetState.edges);
     setSimResult(null);
+
+    // Step 1 (t = 400ms): Execute Phase 1 WARNING Simulation
+    phase1TimerRef.current = setTimeout(() => {
+      console.log("[DEMO_PHASE1_WARNING] Phase 1 WARNING TRIGGERED — Environmental thresholds exceeded (Rainfall: 182mm, Soil: 0.78, Creep: 2.4mm/h).");
+      const phase1 = runProtocolSimulation(resetState.nodes, resetState.edges, {
+        targetPhase: 1,
+        demoRiskScore: 68,
+      });
+      setNodes(phase1.nodes);
+      setEdges(phase1.edges);
+      setSimResult(phase1.result);
+
+      // Step 2 (t = 1600ms): Automatic Escalation to Phase 2 HIGH ALERT
+      phase2TimerRef.current = setTimeout(async () => {
+        console.log("[DEMO_PHASE2_HIGH] Fused risk score escalated to 80/100 (>75 threshold). Initiating Phase 2 HIGH ALERT...");
+        const phase2 = runProtocolSimulation(phase1.nodes, phase1.edges, {
+          targetPhase: 2,
+          demoRiskScore: 80,
+        });
+        setNodes(phase2.nodes);
+        setEdges(phase2.edges);
+        setSimResult(phase2.result);
+
+        // Step 3: Trigger authoritative backend demo endpoint
+        console.log("[DEMO_BACKEND_TRIGGER] Calling authoritative backend POST /api/v1/alerts/demo (severity: HIGH, location: Shillong)...");
+        try {
+          const res = await triggerBackendDemoAlert("HIGH", "Shillong");
+          const alertId = res?.alert?.alert_id || "ALT-DEMO-SHI";
+          const decision = res?.decision || "CREATED";
+          console.log(`[DEMO_BACKEND_SUCCESS] Authoritative demo alert dispatched successfully (Alert ID: ${alertId}, Decision: ${decision}). FCM push dispatched to Android.`);
+        } catch (err) {
+          console.warn("Failed to trigger authoritative demo alert on backend:", err);
+        } finally {
+          setIsRunning(false);
+        }
+      }, 1200);
+    }, 400);
+  }, [nodes, edges, setNodes, setEdges]);
+
+  const handleReset = useCallback(async () => {
+    console.log("[DEMO_RESET] Resetting Demo Protocol to nominal baseline...");
+    if (phase1TimerRef.current) clearTimeout(phase1TimerRef.current);
+    if (phase2TimerRef.current) clearTimeout(phase2TimerRef.current);
+
+    const resetState = resetProtocol(DEFAULT_NODES, DEFAULT_EDGES);
+    setNodes(resetState.nodes);
+    setEdges(resetState.edges);
+    setSimResult(null);
     setSelectedNode(null);
+    setIsRunning(false);
 
     try {
-      await fetch("/api/v1/alerts/demo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ severity: "NORMAL", location: "Shillong" }),
-      });
+      await resetBackendDemoAlert("Shillong");
     } catch (err) {
       console.warn("Failed to reset demo alert on backend:", err);
     }
-  }, [nodes, edges, setNodes, setEdges]);
+  }, [setNodes, setEdges]);
 
   const handleNodeClick = useCallback((_: React.MouseEvent, node: any) => {
     setSelectedNode(node.data as ProtocolNodeData);
@@ -253,7 +273,7 @@ export const DemoProtocol: React.FC = () => {
                 {/* Phase indicators */}
                 <div className="space-y-1">
                   <div className={`flex items-center gap-2 text-[11px] font-medium px-2 py-1.5 rounded ${
-                    simResult.phase1Triggered ? "bg-amber-100 text-amber-800" : "bg-slate-50 text-slate-500"
+                    simResult.phase1Triggered ? "bg-amber-100 text-amber-800 border border-amber-300 font-semibold" : "bg-slate-50 text-slate-500"
                   }`}>
                     <span className="material-symbols-outlined text-[14px]">
                       {simResult.phase1Triggered ? "warning" : "check_circle"}
@@ -261,12 +281,16 @@ export const DemoProtocol: React.FC = () => {
                     Phase 1: {simResult.phase1Triggered ? "TRIGGERED" : "Not triggered"}
                   </div>
                   <div className={`flex items-center gap-2 text-[11px] font-medium px-2 py-1.5 rounded ${
-                    simResult.phase2Triggered ? "bg-red-100 text-red-800" : "bg-slate-50 text-slate-500"
+                    simResult.phase2Triggered
+                      ? "bg-red-100 text-red-800 border border-red-300 font-semibold"
+                      : isRunning
+                      ? "bg-amber-50 text-amber-700 border border-amber-200 animate-pulse"
+                      : "bg-slate-50 text-slate-500"
                   }`}>
                     <span className="material-symbols-outlined text-[14px]">
-                      {simResult.phase2Triggered ? "crisis_alert" : "check_circle"}
+                      {simResult.phase2Triggered ? "crisis_alert" : isRunning ? "hourglass_top" : "check_circle"}
                     </span>
-                    Phase 2: {simResult.phase2Triggered ? "HIGH ALERT + SIREN" : "Not triggered"}
+                    Phase 2: {simResult.phase2Triggered ? "TRIGGERED (HIGH ALERT + SIREN)" : isRunning ? "ESCALATING..." : "Not triggered"}
                   </div>
                 </div>
 

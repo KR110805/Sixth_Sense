@@ -14,6 +14,7 @@ export interface ProtocolNodeData {
   description?: string;
   phase?: 1 | 2;
   color?: string;
+  isElevated?: boolean;
   [key: string]: unknown;
 }
 
