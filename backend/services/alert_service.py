@@ -156,6 +156,7 @@ class AlertService:
         alert_id = getattr(alert, "alert_id", None)
         alert_status = getattr(alert, "status", "ACTIVE")
         if alert_id and alert_status == "ACTIVE" and alert_id not in self.fcm_dispatched_alert_ids:
+            logger.info(f"[FCM_DISPATCH] alert_id={alert_id} severity={alert.severity} location={alert.location}")
             try:
                 from services.fcm_dispatcher import fcm_dispatcher
                 sent = fcm_dispatcher.dispatch_fcm_alert(alert_id)

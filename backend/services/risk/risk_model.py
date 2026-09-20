@@ -71,7 +71,7 @@ class RiskModelEngine:
         cls,
         fused: FusedFeatures,
         prev_score: Optional[int] = None,
-        dispatch_alerts: bool = True,
+        dispatch_alerts: bool = False,
     ) -> RiskAssessmentOutput:
         """
         Calculates RiskAssessmentOutput from FusedFeatures.
@@ -79,7 +79,7 @@ class RiskModelEngine:
         - Strict bounds 0 to 100
         - No conversion of UNAVAILABLE data to zero
         - Dynamic weight normalization across active channels
-        - Automatic AlertService dispatch for HIGH/CRITICAL if enabled
+        - Risk computation only (Alert evaluation single-owned by /api/v1/risk/fusion)
         """
         # Extract components in [0.0, 1.0]
         c_terrain = fused.terrain.susceptibility_score
@@ -226,52 +226,8 @@ class RiskModelEngine:
             f"Note: This score is a risk assessment index, not an operational landslide probability."
         )
 
-        # Dispatch alert through authoritative AlertDecisionService if configured
-        coordinates = PILOT_COORDS.get(fused.location.lower().strip())
-        if dispatch_alerts and coordinates is not None:
-            try:
-                from services.alert_decision_service import alert_decision_service
-                from schemas.risk_fusion import FusionResponse, EvidenceContribution, DataQualityReport
-                source_map = {
-                    "Terrain Morphometry & Slope Susceptibility": "susceptibility",
-                    "Precipitation & Antecedent Accumulation": "environmental",
-                    "Geotechnical Movement & Pore Pressure": "rsf_early_warning",
-                    "Regional Soil Wetness Index": "environmental",
-                    "Satellite Surface Change": "environmental",
-                }
-                ev_contribs = [
-                    EvidenceContribution(
-                        source=source_map.get(f.name, f.name),
-                        raw_score=f.score_contribution,
-                        weight=f.weight_pct / 100.0,
-                        active_weight=f.weight_pct / 100.0,
-                        weighted_contribution=f.score_contribution,
-                        available=True,
-                        provenance=None,
-                    )
-                    for f in factors
-                ]
-                fusion_rep = FusionResponse(
-                    location=fused.location,
-                    timestamp=fused.timestamp,
-                    risk_score=float(risk_score),
-                    risk_level=risk_level,
-                    evidence_contributions=ev_contribs,
-                    conflicts=[],
-                    data_quality=DataQualityReport(
-                        sources_present=len(active_factors),
-                        evidence_completeness=fused.data_quality.completeness_pct / 100.0,
-                        missing_sources=fused.data_quality.missing_features,
-                        environmental_fields_present=len(active_factors),
-                        quality_tier="FULL" if fused.data_quality.completeness_pct >= 80 else "DEGRADED",
-                    ),
-                    explanation=explanation,
-                    operational_recommendation="",
-                    model_version=cls.MODEL_VERSION,
-                )
-                alert_decision_service.evaluate_fusion(fusion_rep)
-            except Exception:
-                pass
+        # Alert evaluation single-ownership: risk_model is responsible for pure risk
+        # computation only. Automatic alert evaluation is single-owned by backend/api/v1/risk_fusion.py.
 
         # Provenance summary block
         provenance = {

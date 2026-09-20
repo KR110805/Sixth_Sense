@@ -140,13 +140,13 @@ class FCMDispatcher:
 
         if clean_alert_id in self._dispatched_alert_ids:
             logger.info(
-                f"[FCM] alert_id={clean_alert_id} already dispatched to topic={topic}; skipping duplicate send."
+                f"[FCM_DISPATCH_SKIPPED] alert_id={clean_alert_id} already dispatched to topic={topic}; skipping duplicate send."
             )
             return True
 
         if not self._initialized:
             logger.debug(
-                f"[FCM] Firebase not initialized; skipping push for alert_id={clean_alert_id}"
+                f"[FCM_DISPATCH_DISABLED] Firebase not initialized; skipping push for alert_id={clean_alert_id}"
             )
             return False
 
@@ -157,11 +157,11 @@ class FCMDispatcher:
             response = messaging.send(message)
             self._dispatched_alert_ids.add(clean_alert_id)
             logger.info(
-                f"[FCM] Dispatched alert_id={clean_alert_id} to topic={topic} (message_id={response})"
+                f"[FCM_DISPATCH_SUCCESS] Dispatched alert_id={clean_alert_id} to topic={topic} (message_id={response})"
             )
             return True
         except Exception as e:
-            logger.error(f"[FCM] Failed to dispatch alert_id={clean_alert_id} to topic={topic}: {e}")
+            logger.error(f"[FCM_DISPATCH_FAILED] Failed to dispatch alert_id={clean_alert_id} to topic={topic}: {e}")
             return False
 
     def reset_history(self) -> None:

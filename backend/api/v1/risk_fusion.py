@@ -55,6 +55,10 @@ async def risk_fusion(payload: FusionInput) -> FusionResponse:
             and result.data_quality.quality_tier != "MINIMAL"
         ):
             try:
+                logger.info(
+                    f"[RISK_FUSION_AUTO_EVAL] Triggering automatic alert evaluation for {result.location} "
+                    f"(risk_score={result.risk_score:.1f}, level={result.risk_level})"
+                )
                 alert_decision_service.evaluate_fusion(result)
             except Exception as alert_err:
                 logger.warning(f"Automatic alert evaluation error: {alert_err}")
