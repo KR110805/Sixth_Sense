@@ -116,20 +116,33 @@ class AlertService:
         topic = f"ner/alerts/{alert.severity}"
         self.recent_mqtt_topic = topic
 
-        # Publish over MQTT
+        # Publish over MQTT (preserved exactly as-is)
+        mqtt_success = False
         if self.client and self._connected:
             try:
                 payload_json = alert.model_dump_json()
                 self.client.publish(topic, payload_json, qos=1)
                 self.client.publish("ner/alerts/all", payload_json, qos=1)
                 logger.info(f"Published alert to MQTT topic {topic}: {alert.alert_id}")
-                return True
+                mqtt_success = True
             except Exception as e:
                 logger.error(f"Failed to publish alert to MQTT: {e}")
-                return False
+                mqtt_success = False
         else:
             logger.warning(f"MQTT client not connected; alert {alert.alert_id} stored in memory only.")
-            return False
+            mqtt_success = False
+
+        # Additional delivery channel: FCM data-only alert trigger
+        # Invoked after the alert is registered in local state / MQTT dispatch logic.
+        # FCM failures must NEVER fail alert dispatch or crash the backend.
+        try:
+            from services.fcm_dispatcher import fcm_dispatcher
+            if alert and getattr(alert, "alert_id", None):
+                fcm_dispatcher.dispatch_fcm_alert(alert.alert_id)
+        except Exception as fcm_err:
+            logger.warning(f"FCM alert dispatch attempt encountered error: {fcm_err}")
+
+        return mqtt_success
 
     def acknowledge_alert(self, request: AlertAcknowledgeRequest) -> AlertAcknowledgeResponse:
         """Acknowledges an active alert and publishes ack packet to MQTT."""

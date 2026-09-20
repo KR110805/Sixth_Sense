@@ -1,5 +1,5 @@
 from typing import List, Optional
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, HTTPException
 from schemas.alert import (
     AlertPayload,
     AlertAcknowledgeRequest,
@@ -36,6 +36,15 @@ async def get_alarm_status():
 async def get_recent_alerts():
     """Returns the most recent alerts triggered by the Risk Engine or Fusion Decision Service."""
     return alert_service.recent_alerts
+
+
+@router.get("/{alert_id}", response_model=AlertPayload, summary="Get single alert by ID")
+async def get_alert_by_id(alert_id: str):
+    """Returns a single authoritative alert by its alert_id."""
+    for alert in alert_decision_service.get_all_alerts():
+        if alert.alert_id == alert_id:
+            return alert
+    raise HTTPException(status_code=404, detail=f"Alert {alert_id} not found")
 
 
 @router.post("/evaluate", response_model=AlertEvaluationResponse, summary="Evaluate a FusionResponse for alert decision")
