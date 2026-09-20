@@ -27,6 +27,7 @@ class AlertService:
         self.current_alarm_state: str = "IDLE"  # IDLE, NORMAL, WARNING, HIGH_ALERT, CRITICAL_ALARM
         self.is_muted: bool = False
         self.recent_mqtt_topic: Optional[str] = None
+        self.fcm_dispatched_alert_ids: set = set()
         
         # Hardware tracking
         self.physical_esp32_last_seen: Optional[float] = None
@@ -98,6 +99,19 @@ class AlertService:
 
     def dispatch_alert(self, alert: AlertPayload) -> bool:
         """Dispatches an alert to Mosquitto on topic ner/alerts/{severity} and updates local state."""
+        # Check if the alert is expired before dispatching
+        if alert and alert.expires_at:
+            try:
+                exp_dt = datetime.fromisoformat(alert.expires_at.replace("Z", "+00:00"))
+                if exp_dt <= datetime.now(timezone.utc):
+                    logger.warning(
+                        f"Alert {alert.alert_id} is expired (expires_at={alert.expires_at}); "
+                        "skipping MQTT and FCM dispatch."
+                    )
+                    return False
+            except Exception as parse_err:
+                logger.warning(f"Could not parse expires_at '{alert.expires_at}': {parse_err}")
+
         self.active_alert = alert
         self.is_muted = False
         self.recent_alerts.insert(0, alert)
@@ -134,13 +148,25 @@ class AlertService:
 
         # Additional delivery channel: FCM data-only alert trigger
         # Invoked after the alert is registered in local state / MQTT dispatch logic.
-        # FCM failures must NEVER fail alert dispatch or crash the backend.
-        try:
-            from services.fcm_dispatcher import fcm_dispatcher
-            if alert and getattr(alert, "alert_id", None):
-                fcm_dispatcher.dispatch_fcm_alert(alert.alert_id)
-        except Exception as fcm_err:
-            logger.warning(f"FCM alert dispatch attempt encountered error: {fcm_err}")
+        # FCM push rules:
+        # 1. Alert must have an alert_id
+        # 2. Alert must be ACTIVE (not RESOLVED, EXPIRED, etc.)
+        # 3. Alert must not already have been dispatched to FCM (deduplication)
+        # 4. FCM failures must NEVER fail alert dispatch or crash the backend.
+        alert_id = getattr(alert, "alert_id", None)
+        alert_status = getattr(alert, "status", "ACTIVE")
+        if alert_id and alert_status == "ACTIVE" and alert_id not in self.fcm_dispatched_alert_ids:
+            try:
+                from services.fcm_dispatcher import fcm_dispatcher
+                sent = fcm_dispatcher.dispatch_fcm_alert(alert_id)
+                if sent:
+                    self.fcm_dispatched_alert_ids.add(alert_id)
+            except Exception as fcm_err:
+                logger.warning(f"FCM alert dispatch attempt encountered error: {fcm_err}")
+        elif alert_id in self.fcm_dispatched_alert_ids:
+            logger.info(f"Alert {alert_id} already dispatched to FCM; skipping duplicate push.")
+        elif alert_status != "ACTIVE":
+            logger.info(f"Alert {alert_id} has status '{alert_status}'; skipping FCM push.")
 
         return mqtt_success
 

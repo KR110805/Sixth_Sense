@@ -1,3 +1,4 @@
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from fastapi import APIRouter, Body, HTTPException
 from schemas.alert import (
@@ -46,6 +47,22 @@ async def get_alert_by_id(alert_id: str):
             return alert
     raise HTTPException(status_code=404, detail=f"Alert {alert_id} not found")
 
+
+
+
+class DemoAlertRequest(BaseModel):
+    severity: str = Field("HIGH", description="Simulation severity: NORMAL, WARNING, HIGH, CRITICAL")
+    location: str = Field("Shillong", description="Pilot location: shillong, guwahati, tawang")
+
+
+@router.post("/demo", response_model=AlertEvaluationResponse, summary="Authoritative Web Demo Protocol simulation trigger")
+async def trigger_demo_alert(payload: DemoAlertRequest = Body(...)):
+    """
+    Authoritative trigger for the SIXTH SENSE Web Command Center Demo Protocol.
+    Creates exactly ONE authoritative demo alert for HIGH/CRITICAL, dispatching exactly ONE FCM push to topic 'sih26001_alerts'.
+    NORMAL/RESET resolves the active demo alert without sending FCM.
+    """
+    return alert_decision_service.trigger_demo_alert(severity=payload.severity, location=payload.location)
 
 @router.post("/evaluate", response_model=AlertEvaluationResponse, summary="Evaluate a FusionResponse for alert decision")
 async def evaluate_alert(payload: FusionResponse = Body(...)):

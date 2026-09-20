@@ -19,7 +19,7 @@ Deduplication:
 
 import time
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any, Union
 
 from schemas.alert import (
@@ -69,6 +69,13 @@ class AlertDecisionService:
         alert_service.active_alert = None
         alert_service.recent_alerts.clear()
         alert_service.current_alarm_state = "IDLE"
+        if hasattr(alert_service, "fcm_dispatched_alert_ids"):
+            alert_service.fcm_dispatched_alert_ids.clear()
+        try:
+            from services.fcm_dispatcher import fcm_dispatcher
+            fcm_dispatcher.reset_history()
+        except Exception:
+            pass
 
     def _extract_drivers(self, fusion: FusionResponse) -> List[str]:
         """Extract human-readable physical drivers directly from the fusion evidence contributions."""
@@ -141,19 +148,47 @@ class AlertDecisionService:
 
         # Check existing active alert for this location
         existing_active = self.active_alerts.get(loc_key)
-        if existing_active and existing_active.status != "ACTIVE":
-            existing_active = None
+        if existing_active:
+            if existing_active.status != "ACTIVE":
+                existing_active = None
+            elif existing_active.expires_at:
+                try:
+                    exp_dt = datetime.fromisoformat(existing_active.expires_at.replace("Z", "+00:00"))
+                    if exp_dt <= datetime.now(timezone.utc):
+                        logger.info(f"Active alert {existing_active.alert_id} for {loc_name} has expired; resolving.")
+                        existing_active.status = "RESOLVED"
+                        if loc_key in self.active_alerts:
+                            del self.active_alerts[loc_key]
+                        existing_active = None
+                except Exception:
+                    pass
 
         # -------------------------------------------------------------
         # POLICY 1: LOW RISK -> No alert (resolves existing active alert)
         # -------------------------------------------------------------
         if severity == "LOW":
             if existing_active:
+                # Rule 5: Demo Protocol simulation alerts must NEVER be resolved by background risk evaluations
+                if getattr(existing_active, "source", None) == "sih26001_demo" or existing_active.alert_id.startswith("ALT-DEMO-"):
+                    return AlertEvaluationResponse(
+                        decision="NO_ALERT",
+                        reason=f"Nominal background risk evaluation for {loc_name}. Active demo alert {existing_active.alert_id} retained.",
+                        severity="LOW",
+                        alert=None,
+                    )
+                # Anti-flapping: Do not resolve on zero/minimal evidence evaluations
+                if getattr(fusion, "data_quality", None) and (fusion.data_quality.sources_present == 0 or fusion.data_quality.quality_tier == "MINIMAL"):
+                    return AlertEvaluationResponse(
+                        decision="ALREADY_ACTIVE",
+                        reason=f"Retaining active {existing_active.severity} alert for {loc_name}; incoming evaluation has minimal evidence.",
+                        severity=existing_active.severity,
+                        alert=existing_active,
+                    )
+
                 existing_active.status = "RESOLVED"
                 del self.active_alerts[loc_key]
                 logger.info(f"Resolved active alert {existing_active.alert_id} for {loc_name} (risk dropped to LOW).")
-                # Reset alarm state if no other active critical/high alerts
-                if not any(a.severity in ["HIGH", "CRITICAL"] for a in self.active_alerts.values()):
+                if not any(a.severity in ["HIGH", "CRITICAL"] and a.status == "ACTIVE" for a in self.active_alerts.values()):
                     alert_service.current_alarm_state = "NORMAL"
                 return AlertEvaluationResponse(
                     decision="RESOLVED",
@@ -173,10 +208,25 @@ class AlertDecisionService:
         # -------------------------------------------------------------
         if severity == "MODERATE":
             if existing_active:
+                if getattr(existing_active, "source", None) == "sih26001_demo" or existing_active.alert_id.startswith("ALT-DEMO-"):
+                    return AlertEvaluationResponse(
+                        decision="WATCH",
+                        reason=f"Advisory watch background evaluation for {loc_name}. Active demo alert {existing_active.alert_id} retained.",
+                        severity="MODERATE",
+                        alert=None,
+                    )
+                if getattr(fusion, "data_quality", None) and (fusion.data_quality.sources_present == 0 or fusion.data_quality.quality_tier == "MINIMAL"):
+                    return AlertEvaluationResponse(
+                        decision="ALREADY_ACTIVE",
+                        reason=f"Retaining active {existing_active.severity} alert for {loc_name}; incoming evaluation has minimal evidence.",
+                        severity=existing_active.severity,
+                        alert=existing_active,
+                    )
+
                 existing_active.status = "RESOLVED"
                 del self.active_alerts[loc_key]
                 logger.info(f"Resolved active alert {existing_active.alert_id} for {loc_name} (risk dropped to MODERATE).")
-                if not any(a.severity in ["HIGH", "CRITICAL"] for a in self.active_alerts.values()):
+                if not any(a.severity in ["HIGH", "CRITICAL"] and a.status == "ACTIVE" for a in self.active_alerts.values()):
                     alert_service.current_alarm_state = "WARNING"
                 return AlertEvaluationResponse(
                     decision="RESOLVED",
@@ -248,6 +298,8 @@ class AlertDecisionService:
                 ),
             }
 
+            now_dt = datetime.now(timezone.utc)
+            exp_iso = (now_dt + timedelta(hours=1)).isoformat()
             alert = AlertPayload(
                 alert_id=alert_id,
                 location=loc_name,
@@ -256,6 +308,7 @@ class AlertDecisionService:
                 severity=severity,
                 risk_score=risk_score,
                 timestamp=now_iso,
+                expires_at=exp_iso,
                 title=title,
                 message=message,
                 drivers=drivers,
@@ -364,6 +417,165 @@ class AlertDecisionService:
         alert_service.acknowledge_alert(req)
 
         return target_alert is not None
+
+    def trigger_demo_alert(
+        self,
+        severity: str = "HIGH",
+        location: str = "Shillong",
+    ) -> AlertEvaluationResponse:
+        """
+        Authoritative Web Demo Protocol simulation trigger.
+        Produces exactly ONE authoritative demo alert for HIGH/CRITICAL, which triggers
+        exactly ONE FCM push to topic 'sih26001_alerts'.
+        Re-evaluating the same demo alert reuses the existing active alert (deduplicated).
+        NORMAL/RESET resolves the active demo alert without sending FCM.
+        """
+        loc_key = location.lower().strip()
+        loc_name = loc_key.capitalize()
+        coordinates = PILOT_COORDS.get(loc_key, (25.5788, 91.8933))
+        lat, lon = coordinates
+        infra = PILOT_INFRASTRUCTURE.get(loc_key, ["Local arterial transport corridor", "Demo simulation sector"])
+
+        sev = severity.upper().strip()
+        demo_loc_key = f"demo_{loc_key}"
+
+        # Find existing active demo alert
+        existing_demo = None
+        for key, a in list(self.active_alerts.items()):
+            if (key == demo_loc_key or key == loc_key) and a.status == "ACTIVE" and (
+                getattr(a, "source", None) == "sih26001_demo" or a.alert_id.startswith("ALT-DEMO-")
+            ):
+                existing_demo = a
+                break
+
+        # Case 1: NORMAL or RESET -> resolve active demo alert
+        if sev in ["NORMAL", "RESET", "LOW"]:
+            if existing_demo:
+                existing_demo.status = "RESOLVED"
+                if demo_loc_key in self.active_alerts:
+                    del self.active_alerts[demo_loc_key]
+                if loc_key in self.active_alerts and getattr(self.active_alerts[loc_key], "source", None) == "sih26001_demo":
+                    del self.active_alerts[loc_key]
+                logger.info(f"Demo Protocol simulation reset to NORMAL for {loc_name}. Demo alert resolved.")
+                if not any(a.severity in ["HIGH", "CRITICAL"] and a.status == "ACTIVE" for a in self.active_alerts.values()):
+                    alert_service.current_alarm_state = "NORMAL"
+                return AlertEvaluationResponse(
+                    decision="RESOLVED",
+                    reason=f"Demo Protocol simulation reset to NORMAL for {loc_name}. Active demo alert resolved.",
+                    severity="LOW",
+                    alert=existing_demo,
+                )
+            return AlertEvaluationResponse(
+                decision="NO_ALERT",
+                reason=f"Demo Protocol in nominal state for {loc_name}. No active demo alert.",
+                severity="LOW",
+                alert=None,
+            )
+
+        # Case 2: WARNING -> advisory demo alert without siren or FCM push
+        if sev in ["WARNING", "MODERATE"]:
+            if existing_demo and existing_demo.severity == "WARNING":
+                return AlertEvaluationResponse(
+                    decision="ALREADY_ACTIVE",
+                    reason=f"Demo WARNING alert already active for {loc_name} ({existing_demo.alert_id}). Deduplicated.",
+                    severity="WARNING",
+                    alert=existing_demo,
+                )
+            import uuid
+            now_dt = datetime.now(timezone.utc)
+            alert_id = f"ALT-DEMO-{loc_key.upper()[:3]}-{int(time.time())}-{uuid.uuid4().hex[:4].upper()}"
+            exp_time = (now_dt + timedelta(hours=1)).isoformat()
+            demo_warn = AlertPayload(
+                alert_id=alert_id,
+                location=loc_name,
+                latitude=lat,
+                longitude=lon,
+                severity="WARNING",
+                risk_score=55.0,
+                timestamp=now_dt.isoformat(),
+                expires_at=exp_time,
+                title=f"DEMO PROTOCOL WARNING — {loc_name.upper()}",
+                message=f"SIMULATED ADVISORY: Demo Protocol Phase 1 Warning initiated for {loc_name}.",
+                drivers=["Demo Protocol Warning Simulation"],
+                data_quality="FULL",
+                fusion_sources={"susceptibility": True, "rsf": True, "environment": True},
+                acknowledged=False,
+                status="ACTIVE",
+                source="sih26001_demo",
+                affected_infrastructure=infra,
+                recommended_response="SIMULATION ADVISORY: Heightened awareness. Awaiting potential escalation.",
+            )
+            self.active_alerts[demo_loc_key] = demo_warn
+            # WARNING does not dispatch FCM
+            return AlertEvaluationResponse(
+                decision="CREATED",
+                reason=f"Demo WARNING alert created for {loc_name} ({alert_id}).",
+                severity="WARNING",
+                alert=demo_warn,
+            )
+
+        # Case 3: HIGH or CRITICAL -> authoritative demo emergency alert (fires ONE FCM push)
+        if sev in ["HIGH", "CRITICAL"]:
+            if existing_demo and existing_demo.severity == sev:
+                # Deduplicate: exact same demo severity already running
+                return AlertEvaluationResponse(
+                    decision="ALREADY_ACTIVE",
+                    reason=f"Active demo {sev} alert already exists for {loc_name} ({existing_demo.alert_id}). Deduplicated.",
+                    severity=sev,
+                    alert=existing_demo,
+                )
+
+            escalated_from_id = None
+            if existing_demo and existing_demo.severity == "HIGH" and sev == "CRITICAL":
+                existing_demo.status = "ESCALATED"
+                escalated_from_id = existing_demo.alert_id
+
+            import uuid
+            now_dt = datetime.now(timezone.utc)
+            alert_id = f"ALT-DEMO-{loc_key.upper()[:3]}-{int(time.time())}-{uuid.uuid4().hex[:4].upper()}"
+            exp_time = (now_dt + timedelta(hours=1)).isoformat()
+            alert = AlertPayload(
+                alert_id=alert_id,
+                location=loc_name,
+                latitude=lat,
+                longitude=lon,
+                severity=sev,
+                risk_score=85.0 if sev == "HIGH" else 95.0,
+                timestamp=now_dt.isoformat(),
+                expires_at=exp_time,
+                title=f"DEMO EMERGENCY PROTOCOL — {loc_name.upper()} ({sev})",
+                message=f"SIMULATED HAZARD: Authoritative Demo Protocol alert triggered from Web Command Center for {loc_name}.",
+                drivers=["Web Command Center Demo Simulation", "Threshold Escalation Simulation"],
+                data_quality="FULL",
+                fusion_sources={"susceptibility": True, "rsf": True, "environment": True},
+                acknowledged=False,
+                status="ACTIVE",
+                escalated_from=escalated_from_id,
+                source="sih26001_demo",
+                affected_infrastructure=infra,
+                recommended_response="SIMULATION PROTOCOL: Verify Android authoritative receipt and siren actuation.",
+            )
+            self.active_alerts[demo_loc_key] = alert
+            if loc_key not in self.active_alerts or getattr(self.active_alerts[loc_key], "source", None) == "sih26001_demo":
+                self.active_alerts[loc_key] = alert
+
+            # Dispatch via AlertService (MQTT + Virtual Alarm + FCM)
+            alert_service.dispatch_alert(alert)
+
+            decision = "ESCALATED" if escalated_from_id else "CREATED"
+            return AlertEvaluationResponse(
+                decision=decision,
+                reason=f"Authoritative demo {sev} alert created for {loc_name} ({alert.alert_id}).",
+                severity=sev,
+                alert=alert,
+            )
+
+        return AlertEvaluationResponse(
+            decision="NO_ALERT",
+            reason=f"Unrecognized demo severity: {severity}",
+            severity="LOW",
+            alert=None,
+        )
 
     def clear(self):
         """Clears in-memory active alerts (primarily used in unit test isolation)."""

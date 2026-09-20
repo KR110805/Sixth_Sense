@@ -47,11 +47,17 @@ async def risk_fusion(payload: FusionInput) -> FusionResponse:
     """
     try:
         result = compute_risk_fusion(payload)
-        # Phase 5.2: Evaluate alert condition automatically
-        try:
-            alert_decision_service.evaluate_fusion(result)
-        except Exception as alert_err:
-            logger.warning(f"Automatic alert evaluation error: {alert_err}")
+        # Phase 5.2: Evaluate alert condition automatically ONLY when real evidence is present.
+        # Minimal / what-if / zero-evidence client queries must never overwrite or resolve active alerts.
+        if (
+            result.data_quality
+            and result.data_quality.sources_present > 0
+            and result.data_quality.quality_tier != "MINIMAL"
+        ):
+            try:
+                alert_decision_service.evaluate_fusion(result)
+            except Exception as alert_err:
+                logger.warning(f"Automatic alert evaluation error: {alert_err}")
         return result
     except Exception as e:
         raise HTTPException(

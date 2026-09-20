@@ -42,7 +42,7 @@ export const DemoProtocol: React.FC = () => {
     setEdges(resetState.edges);
 
     // Run after brief delay to show reset
-    setTimeout(() => {
+    setTimeout(async () => {
       const { nodes: newNodes, edges: newEdges, result } = runProtocolSimulation(
         resetState.nodes,
         resetState.edges
@@ -51,15 +51,47 @@ export const DemoProtocol: React.FC = () => {
       setEdges(newEdges);
       setSimResult(result);
       setIsRunning(false);
+
+      if (result.phase2Triggered) {
+        try {
+          await fetch("/api/v1/alerts/demo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ severity: "HIGH", location: "Shillong" }),
+          });
+        } catch (err) {
+          console.warn("Failed to trigger authoritative demo alert on backend:", err);
+        }
+      } else if (result.phase1Triggered) {
+        try {
+          await fetch("/api/v1/alerts/demo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ severity: "WARNING", location: "Shillong" }),
+          });
+        } catch (err) {
+          console.warn("Failed to trigger demo warning on backend:", err);
+        }
+      }
     }, 600);
   }, [nodes, edges, setNodes, setEdges]);
 
-  const handleReset = useCallback(() => {
+  const handleReset = useCallback(async () => {
     const resetState = resetProtocol(nodes, edges);
     setNodes(resetState.nodes);
     setEdges(resetState.edges);
     setSimResult(null);
     setSelectedNode(null);
+
+    try {
+      await fetch("/api/v1/alerts/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ severity: "NORMAL", location: "Shillong" }),
+      });
+    } catch (err) {
+      console.warn("Failed to reset demo alert on backend:", err);
+    }
   }, [nodes, edges, setNodes, setEdges]);
 
   const handleNodeClick = useCallback((_: React.MouseEvent, node: any) => {

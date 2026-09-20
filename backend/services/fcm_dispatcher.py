@@ -25,6 +25,7 @@ class FCMDispatcher:
     def __init__(self, credentials_path: Optional[str] = None):
         self._initialized: bool = False
         self._app = None
+        self._dispatched_alert_ids: set = set()
         self._init_firebase(credentials_path)
 
     @property
@@ -137,6 +138,12 @@ class FCMDispatcher:
 
         clean_alert_id = str(alert_id).strip()
 
+        if clean_alert_id in self._dispatched_alert_ids:
+            logger.info(
+                f"[FCM] alert_id={clean_alert_id} already dispatched to topic={topic}; skipping duplicate send."
+            )
+            return True
+
         if not self._initialized:
             logger.debug(
                 f"[FCM] Firebase not initialized; skipping push for alert_id={clean_alert_id}"
@@ -148,6 +155,7 @@ class FCMDispatcher:
 
             message = self.build_message(clean_alert_id, topic=topic)
             response = messaging.send(message)
+            self._dispatched_alert_ids.add(clean_alert_id)
             logger.info(
                 f"[FCM] Dispatched alert_id={clean_alert_id} to topic={topic} (message_id={response})"
             )
@@ -155,6 +163,10 @@ class FCMDispatcher:
         except Exception as e:
             logger.error(f"[FCM] Failed to dispatch alert_id={clean_alert_id} to topic={topic}: {e}")
             return False
+
+    def reset_history(self) -> None:
+        """Clears dispatched alert history (primarily for unit test isolation)."""
+        self._dispatched_alert_ids.clear()
 
 
 # Global singleton instance
