@@ -239,7 +239,8 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
 
 // Execute simulation against backend API with robust fallback
 export async function executeSimulationApi(payload: any): Promise<SimulationResult> {
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  const backendUrl =
+    process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? "" : "http://127.0.0.1:8000");
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2000);
@@ -263,7 +264,8 @@ export async function executeSimulationApi(payload: any): Promise<SimulationResu
 
 // Blockage recalculation API
 export async function simulateBlockageApi(payload: any): Promise<SimulationResult> {
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  const backendUrl =
+    process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? "" : "http://127.0.0.1:8000");
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2000);

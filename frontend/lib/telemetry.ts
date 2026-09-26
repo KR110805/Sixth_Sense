@@ -21,7 +21,8 @@ export interface TelemetryReadingOut extends SensorTelemetry {
   created_at: string;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? "" : "http://localhost:8000");
 
 export async function fetchLatestTelemetry(): Promise<TelemetryReadingOut[]> {
   try {
