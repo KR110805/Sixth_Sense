@@ -1,71 +1,141 @@
 "use client";
 
 import React from "react";
-import { SensorIntelligence } from "../../components/sensors/SensorIntelligence";
-import { SensorNetwork } from "../../components/sensors/SensorNetwork";
-import { SensorTable } from "../../components/sensors/SensorTable";
-import { Database } from "lucide-react";
-import { useDashboard } from "../../components/dashboard/DashboardContext";
+import Link from "next/link";
+
+const MAHARASHTRA_SENSOR_ARRAYS = [
+  {
+    stationId: "MH-PUN-01",
+    location: "Bhor Ghat / Khandala Grade",
+    district: "Pune",
+    type: "Geotechnical Borehole Inclinometer",
+    status: "ONLINE",
+    battery: "98%",
+    channels: "Tilt (X/Y/Z), Pore Water Pressure, Soil Moisture",
+    lastPing: "Just now",
+  },
+  {
+    stationId: "MH-RGD-02",
+    location: "Varandha Ghat (NH-965DD)",
+    district: "Raigad",
+    type: "Acoustic Emission & Crack Meter Array",
+    status: "ONLINE",
+    battery: "94%",
+    channels: "Rockfall Velocity, Shear Strain, Rain Gauge",
+    lastPing: "1 min ago",
+  },
+  {
+    stationId: "MH-NSK-03",
+    location: "Kasara Ghat / Thal Ghat Grade",
+    district: "Nashik / Thane",
+    type: "Multi-Depth TDR Soil Moisture & Tilt",
+    status: "ONLINE",
+    battery: "96%",
+    channels: "Volumetric Water Content (0.5m, 1.5m, 3.0m)",
+    lastPing: "2 mins ago",
+  },
+  {
+    stationId: "MH-KLP-04",
+    location: "Radhanagari Dam Spillway Array",
+    district: "Kolhapur",
+    type: "Hydraulic Ultrasonic Level Gauge",
+    status: "ONLINE",
+    battery: "100%",
+    channels: "Water Level, Outflow Velocity, Reservoir Crest Sensor",
+    lastPing: "Just now",
+  },
+  {
+    stationId: "MH-STR-05",
+    location: "Koyna Dam Seismological Array",
+    district: "Satara",
+    type: "Broadband Seismometer & Accelerograph",
+    status: "ONLINE",
+    battery: "99%",
+    channels: "3-Axis Seismic Acceleration, Micro-Tremor FFT",
+    lastPing: "Just now",
+  },
+];
 
 export default function SensorsPage() {
-  const { openTechnicalDrawerWithTab } = useDashboard();
-
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-6">
+    <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto select-none font-sans text-xs text-[#171A1F]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DDE3] pb-4">
         <div>
-          <p className="text-sm text-gray-500">
-            Live telemetry from geotechnical IoT stations across 3 pilot locations
-          </p>
-          <div className="flex items-center gap-4 mt-1.5 text-xs text-gray-500">
-            <span><span className="font-medium text-gray-700">3</span> stations</span>
-            <span><span className="font-medium text-gray-700">14</span> channels</span>
-            <span><span className="font-medium text-amber-600">0</span> stale</span>
-            <span><span className="font-medium text-red-600">0</span> anomalies</span>
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[24px] text-[#1E40AF]">sensors</span>
+            <h1 className="text-xl font-bold uppercase tracking-wide font-mono text-[#171A1F]">
+              MAHARASHTRA GEOTECHNICAL &amp; HYDROLOGICAL SENSOR ARRAYS
+            </h1>
           </div>
+          <p className="text-[13px] text-[#5F6670] mt-1">
+            Real-time telemetry from Sahyadri Ghat inclinometers, dam seismographs, and automated river basin gauge arrays.
+          </p>
         </div>
 
-        <button
-          onClick={() => openTechnicalDrawerWithTab("telemetry")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-gray-50 text-gray-700 text-xs border border-gray-200 transition-colors self-start sm:self-auto"
-        >
-          <Database className="w-3.5 h-3.5 text-gray-400" />
-          <span>View telemetry stream</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/system/data-health"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D9DDE3] text-[#171A1F] text-xs font-mono font-bold shadow-sm hover:bg-[#F5F6F8] transition-colors"
+          >
+            <span className="material-symbols-outlined text-[16px] text-[#1E40AF]">health_and_safety</span>
+            <span>Data Health</span>
+          </Link>
+        </div>
       </div>
 
-      {/* 3D Sensor Intelligence */}
-      <SensorIntelligence />
-
-      {/* Sensor Summary Metrics */}
-      <SensorNetwork />
-
-      {/* Sensor Network Table */}
-      <SensorTable />
-
-      {/* Pipeline Documentation */}
-      <div className="p-4 bg-white border border-gray-200 rounded-lg text-xs">
-        <div className="text-sm font-medium text-gray-700 mb-2">
-          Telemetry → Visual Behavior Mappings
+      {/* Sensor Station Table */}
+      <div className="bg-white border border-[#D9DDE3] rounded-lg shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-[#D9DDE3] flex items-center justify-between">
+          <span className="font-mono font-bold text-xs uppercase text-[#171A1F]">
+            ACTIVE STATE IN-SITU MONITORING NODES
+          </span>
+          <span className="text-[11px] font-mono text-[#16A34A] font-bold">5 Telemetry Nodes Online</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-gray-500">
-          <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-            <span className="text-gray-700 font-medium block">Ground Movement</span>
-            <span>3D vector length proportional to mm displacement</span>
-          </div>
-          <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-            <span className="text-gray-700 font-medium block">Triaxial Vibration</span>
-            <span>Concentric wave amplitude proportional to g-force</span>
-          </div>
-          <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-            <span className="text-gray-700 font-medium block">Rainfall Rate</span>
-            <span>Particle density (0–1200 drops) and velocity</span>
-          </div>
-          <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-            <span className="text-gray-700 font-medium block">Inclinometer Tilt</span>
-            <span>Mast angular deflection from inclinometer reading</span>
-          </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left font-sans text-xs">
+            <thead className="bg-[#F5F6F8] border-b border-[#D9DDE3] text-[#5F6670] font-mono text-[10px] uppercase">
+              <tr>
+                <th className="px-4 py-2.5">Node ID</th>
+                <th className="px-4 py-2.5">Station Location &amp; Sector</th>
+                <th className="px-4 py-2.5">District</th>
+                <th className="px-4 py-2.5">Instrument Array</th>
+                <th className="px-4 py-2.5">Telemetry Channels</th>
+                <th className="px-4 py-2.5">Battery</th>
+                <th className="px-4 py-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#D9DDE3]">
+              {MAHARASHTRA_SENSOR_ARRAYS.map((s) => (
+                <tr key={s.stationId} className="hover:bg-[#F5F6F8] transition-colors">
+                  <td className="px-4 py-3 font-mono font-bold text-[#1E40AF]">
+                    {s.stationId}
+                  </td>
+                  <td className="px-4 py-3 font-bold text-[#171A1F]">
+                    {s.location}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#5F6670]">
+                    {s.district}
+                  </td>
+                  <td className="px-4 py-3 text-[#171A1F]">
+                    {s.type}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#5F6670]">
+                    {s.channels}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#16A34A] font-bold">
+                    {s.battery}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]">
+                      {s.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

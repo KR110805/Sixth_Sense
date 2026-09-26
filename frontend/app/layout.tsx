@@ -4,9 +4,9 @@ import { DashboardProvider } from "../components/dashboard/DashboardContext";
 import { AppShell } from "../components/layout/AppShell";
 
 export const metadata: Metadata = {
-  title: "Sixth Sense — Landslide Risk Monitoring & Early Warning System",
+  title: "SIXTH SENSE — Maharashtra State Disaster Management | State Operations Center",
   description:
-    "Geospatial Disaster Management, Risk Assessment & Early Warning Platform for the North Eastern Region. See the Risk Before the Ground Moves.",
+    "Government of Maharashtra State Emergency Operations Center (SEOC). Multi-hazard disaster monitoring, geospatial operations, district intelligence, and coordinated emergency response.",
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-canvas-bg text-stitch-text-primary antialiased overflow-hidden font-sans">
+      <body className="min-h-screen bg-[#F5F6F8] text-[#171A1F] antialiased overflow-hidden font-sans">
         <DashboardProvider>
           <AppShell>{children}</AppShell>
         </DashboardProvider>

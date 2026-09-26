@@ -16,3 +16,5 @@ h5py>=3.11.0
 tifffile>=2024.0.0
 scikit-learn>=1.4.0
 firebase-admin>=6.5.0
+apscheduler>=3.10.0
+pyjwt>=2.8.0

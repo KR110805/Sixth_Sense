@@ -107,6 +107,14 @@ interface DashboardContextType {
   acknowledgeAlert: (alertId: string, operator?: string) => Promise<boolean>;
   refreshAlerts: () => Promise<void>;
 
+  // State Command Center Shared State
+  selectedDistrict: string | null;
+  setSelectedDistrict: (district: string | null) => void;
+  selectedIncidentId: string | null;
+  setSelectedIncidentId: (id: string | null) => void;
+  mapLayers: Record<string, boolean>;
+  toggleMapLayer: (layerKey: string) => void;
+
   // Drawer / Modals
   technicalDrawerOpen: boolean;
   setTechnicalDrawerOpen: (open: boolean) => void;
@@ -123,10 +131,36 @@ interface DashboardContextType {
   refreshAll: () => Promise<void>;
 }
 
+const DEFAULT_MAP_LAYERS: Record<string, boolean> = {
+  districts: true,
+  incidents: true,
+  roads: true,
+  risk: false,
+  infrastructure: false,
+  resources: false,
+  shelters: false,
+  fieldReports: false,
+  weather: false,
+  satellite: false,
+  traffic: false,
+  events: false,
+  crowd: false,
+};
+
 const DashboardContext = createContext<DashboardContextType | null>(null);
 
 export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [selectedLocation, setSelectedLocation] = useState<PilotLocationKey>("shillong");
+  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
+  const [mapLayers, setMapLayers] = useState<Record<string, boolean>>(DEFAULT_MAP_LAYERS);
+
+  const toggleMapLayer = useCallback((layerKey: string) => {
+    setMapLayers((prev) => ({
+      ...prev,
+      [layerKey]: !prev[layerKey],
+    }));
+  }, []);
   
   const [riskSummary, setRiskSummary] = useState<LatestRiskSummaryResponse | null>(null);
   const [activeExplanation, setActiveExplanation] = useState<RiskExplanationRecord | null>(null);
@@ -324,6 +358,12 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
         technicalDrawerTab,
         setTechnicalDrawerTab,
         openTechnicalDrawerWithTab,
+        selectedDistrict,
+        setSelectedDistrict,
+        selectedIncidentId,
+        setSelectedIncidentId,
+        mapLayers,
+        toggleMapLayer,
         whatIfOpen,
         setWhatIfOpen,
         historicalReplayOpen,

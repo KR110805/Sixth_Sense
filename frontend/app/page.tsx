@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Overview } from "../components/overview/Overview";
+import { StateCommandCenter } from "../components/state-command/StateCommandCenter";
 
 export default function Page() {
-  return <Overview />;
+  return <StateCommandCenter />;
 }

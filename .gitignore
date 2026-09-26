@@ -81,3 +81,4 @@ frontend/.env.production
 # Firebase Service Account Credentials (must remain external)
 *firebase*.json
 *service-account*.json
+screenshots/

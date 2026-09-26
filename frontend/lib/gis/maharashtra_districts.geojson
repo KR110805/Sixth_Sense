@@ -1,0 +1,1950 @@
+{
+  "type": "FeatureCollection",
+  "name": "maharashtra_districts_simplified",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mumbai_city",
+        "name": "Mumbai City",
+        "marathi_name": "\u092e\u0941\u0902\u092c\u0908 \u0936\u0939\u0930",
+        "division": "konkan",
+        "risk_level": "ADVISORY",
+        "risk_score": 42
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.0354,
+              18.9388
+            ],
+            [
+              72.9768,
+              19.0661
+            ],
+            [
+              72.8354,
+              19.1188
+            ],
+            [
+              72.694,
+              19.0661
+            ],
+            [
+              72.6354,
+              18.9388
+            ],
+            [
+              72.694,
+              18.8115
+            ],
+            [
+              72.8354,
+              18.7588
+            ],
+            [
+              72.9768,
+              18.8115
+            ],
+            [
+              73.0354,
+              18.9388
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mumbai_suburban",
+        "name": "Mumbai Suburban",
+        "marathi_name": "\u092e\u0941\u0902\u092c\u0908 \u0909\u092a\u0928\u0917\u0930",
+        "division": "konkan",
+        "risk_level": "WARNING",
+        "risk_score": 68
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.0295,
+              19.0596
+            ],
+            [
+              72.9709,
+              19.1869
+            ],
+            [
+              72.8295,
+              19.2396
+            ],
+            [
+              72.6881,
+              19.1869
+            ],
+            [
+              72.6295,
+              19.0596
+            ],
+            [
+              72.6881,
+              18.9323
+            ],
+            [
+              72.8295,
+              18.8796
+            ],
+            [
+              72.9709,
+              18.9323
+            ],
+            [
+              73.0295,
+              19.0596
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "thane",
+        "name": "Thane",
+        "marathi_name": "\u0920\u093e\u0923\u0947",
+        "division": "konkan",
+        "risk_level": "ADVISORY",
+        "risk_score": 54
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.2705,
+              19.2183
+            ],
+            [
+              73.1849,
+              19.4044
+            ],
+            [
+              72.9781,
+              19.4815
+            ],
+            [
+              72.7713,
+              19.4044
+            ],
+            [
+              72.6857,
+              19.2183
+            ],
+            [
+              72.7713,
+              19.0322
+            ],
+            [
+              72.9781,
+              18.9551
+            ],
+            [
+              73.1849,
+              19.0322
+            ],
+            [
+              73.2705,
+              19.2183
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "palghar",
+        "name": "Palghar",
+        "marathi_name": "\u092a\u093e\u0932\u0918\u0930",
+        "division": "konkan",
+        "risk_level": "ADVISORY",
+        "risk_score": 48
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.0992,
+              19.6967
+            ],
+            [
+              73.0027,
+              19.9063
+            ],
+            [
+              72.7699,
+              19.9931
+            ],
+            [
+              72.5371,
+              19.9063
+            ],
+            [
+              72.4406,
+              19.6967
+            ],
+            [
+              72.5371,
+              19.4871
+            ],
+            [
+              72.7699,
+              19.4003
+            ],
+            [
+              73.0027,
+              19.4871
+            ],
+            [
+              73.0992,
+              19.6967
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "raigad",
+        "name": "Raigad",
+        "marathi_name": "\u0930\u093e\u092f\u0917\u0921",
+        "division": "konkan",
+        "risk_level": "CRITICAL",
+        "risk_score": 86
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.5631,
+              18.5158
+            ],
+            [
+              73.4516,
+              18.7582
+            ],
+            [
+              73.1822,
+              18.8586
+            ],
+            [
+              72.9128,
+              18.7582
+            ],
+            [
+              72.8013,
+              18.5158
+            ],
+            [
+              72.9128,
+              18.2734
+            ],
+            [
+              73.1822,
+              18.173
+            ],
+            [
+              73.4516,
+              18.2734
+            ],
+            [
+              73.5631,
+              18.5158
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ratnagiri",
+        "name": "Ratnagiri",
+        "marathi_name": "\u0930\u0924\u094d\u0928\u093e\u0917\u093f\u0930\u0940",
+        "division": "konkan",
+        "risk_level": "WARNING",
+        "risk_score": 72
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.7201,
+              16.9902
+            ],
+            [
+              73.6006,
+              17.2499
+            ],
+            [
+              73.312,
+              17.3575
+            ],
+            [
+              73.0234,
+              17.2499
+            ],
+            [
+              72.9039,
+              16.9902
+            ],
+            [
+              73.0234,
+              16.7305
+            ],
+            [
+              73.312,
+              16.6229
+            ],
+            [
+              73.6006,
+              16.7305
+            ],
+            [
+              73.7201,
+              16.9902
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "sindhudurg",
+        "name": "Sindhudurg",
+        "marathi_name": "\u0938\u093f\u0902\u0927\u0941\u0926\u0941\u0930\u094d\u0917",
+        "division": "konkan",
+        "risk_level": "ADVISORY",
+        "risk_score": 45
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.024,
+              16.1264
+            ],
+            [
+              73.9288,
+              16.3333
+            ],
+            [
+              73.699,
+              16.4189
+            ],
+            [
+              73.4692,
+              16.3333
+            ],
+            [
+              73.374,
+              16.1264
+            ],
+            [
+              73.4692,
+              15.9195
+            ],
+            [
+              73.699,
+              15.8339
+            ],
+            [
+              73.9288,
+              15.9195
+            ],
+            [
+              74.024,
+              16.1264
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pune",
+        "name": "Pune",
+        "marathi_name": "\u092a\u0941\u0923\u0947",
+        "division": "pune",
+        "risk_level": "WARNING",
+        "risk_score": 64
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.4201,
+              18.5204
+            ],
+            [
+              74.2551,
+              18.8789
+            ],
+            [
+              73.8567,
+              19.0274
+            ],
+            [
+              73.4583,
+              18.8789
+            ],
+            [
+              73.2933,
+              18.5204
+            ],
+            [
+              73.4583,
+              18.1619
+            ],
+            [
+              73.8567,
+              18.0134
+            ],
+            [
+              74.2551,
+              18.1619
+            ],
+            [
+              74.4201,
+              18.5204
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "satara",
+        "name": "Satara",
+        "marathi_name": "\u0938\u093e\u0924\u093e\u0930\u093e",
+        "division": "pune",
+        "risk_level": "HIGH",
+        "risk_score": 78
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.4794,
+              17.6805
+            ],
+            [
+              74.3444,
+              17.974
+            ],
+            [
+              74.0183,
+              18.0955
+            ],
+            [
+              73.6922,
+              17.974
+            ],
+            [
+              73.5572,
+              17.6805
+            ],
+            [
+              73.6922,
+              17.387
+            ],
+            [
+              74.0183,
+              17.2655
+            ],
+            [
+              74.3444,
+              17.387
+            ],
+            [
+              74.4794,
+              17.6805
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "sangli",
+        "name": "Sangli",
+        "marathi_name": "\u0938\u093e\u0902\u0917\u0932\u0940",
+        "division": "pune",
+        "risk_level": "WARNING",
+        "risk_score": 71
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.9985,
+              16.8524
+            ],
+            [
+              74.8764,
+              17.1178
+            ],
+            [
+              74.5815,
+              17.2277
+            ],
+            [
+              74.2866,
+              17.1178
+            ],
+            [
+              74.1645,
+              16.8524
+            ],
+            [
+              74.2866,
+              16.587
+            ],
+            [
+              74.5815,
+              16.4771
+            ],
+            [
+              74.8764,
+              16.587
+            ],
+            [
+              74.9985,
+              16.8524
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kolhapur",
+        "name": "Kolhapur",
+        "marathi_name": "\u0915\u094b\u0932\u094d\u0939\u093e\u092a\u0942\u0930",
+        "division": "pune",
+        "risk_level": "WARNING",
+        "risk_score": 76
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.6382,
+              16.705
+            ],
+            [
+              74.5225,
+              16.9563
+            ],
+            [
+              74.2433,
+              17.0604
+            ],
+            [
+              73.9641,
+              16.9563
+            ],
+            [
+              73.8484,
+              16.705
+            ],
+            [
+              73.9641,
+              16.4537
+            ],
+            [
+              74.2433,
+              16.3496
+            ],
+            [
+              74.5225,
+              16.4537
+            ],
+            [
+              74.6382,
+              16.705
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "solapur",
+        "name": "Solapur",
+        "marathi_name": "\u0938\u094b\u0932\u093e\u092a\u0942\u0930",
+        "division": "pune",
+        "risk_level": "NORMAL",
+        "risk_score": 28
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.4562,
+              17.6599
+            ],
+            [
+              76.2951,
+              18.0098
+            ],
+            [
+              75.9064,
+              18.1547
+            ],
+            [
+              75.5177,
+              18.0098
+            ],
+            [
+              75.3566,
+              17.6599
+            ],
+            [
+              75.5177,
+              17.31
+            ],
+            [
+              75.9064,
+              17.1651
+            ],
+            [
+              76.2951,
+              17.31
+            ],
+            [
+              76.4562,
+              17.6599
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "nashik",
+        "name": "Nashik",
+        "marathi_name": "\u0928\u093e\u0936\u093f\u0915",
+        "division": "nashik",
+        "risk_level": "ADVISORY",
+        "risk_score": 52
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.3511,
+              19.9975
+            ],
+            [
+              74.1867,
+              20.3547
+            ],
+            [
+              73.7898,
+              20.5027
+            ],
+            [
+              73.3929,
+              20.3547
+            ],
+            [
+              73.2285,
+              19.9975
+            ],
+            [
+              73.3929,
+              19.6403
+            ],
+            [
+              73.7898,
+              19.4923
+            ],
+            [
+              74.1867,
+              19.6403
+            ],
+            [
+              74.3511,
+              19.9975
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ahmednagar",
+        "name": "Ahmednagar",
+        "marathi_name": "\u0905\u0939\u092e\u0926\u0928\u0917\u0930",
+        "division": "nashik",
+        "risk_level": "NORMAL",
+        "risk_score": 32
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.3361,
+              19.0948
+            ],
+            [
+              75.1639,
+              19.4691
+            ],
+            [
+              74.748,
+              19.6241
+            ],
+            [
+              74.3321,
+              19.4691
+            ],
+            [
+              74.1599,
+              19.0948
+            ],
+            [
+              74.3321,
+              18.7205
+            ],
+            [
+              74.748,
+              18.5655
+            ],
+            [
+              75.1639,
+              18.7205
+            ],
+            [
+              75.3361,
+              19.0948
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dhule",
+        "name": "Dhule",
+        "marathi_name": "\u0927\u0941\u0933\u0947",
+        "division": "nashik",
+        "risk_level": "NORMAL",
+        "risk_score": 24
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.1794,
+              20.9042
+            ],
+            [
+              75.0609,
+              21.1616
+            ],
+            [
+              74.7749,
+              21.2682
+            ],
+            [
+              74.4889,
+              21.1616
+            ],
+            [
+              74.3704,
+              20.9042
+            ],
+            [
+              74.4889,
+              20.6468
+            ],
+            [
+              74.7749,
+              20.5402
+            ],
+            [
+              75.0609,
+              20.6468
+            ],
+            [
+              75.1794,
+              20.9042
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "jalgaon",
+        "name": "Jalgaon",
+        "marathi_name": "\u091c\u0933\u0917\u093e\u0935",
+        "division": "nashik",
+        "risk_level": "NORMAL",
+        "risk_score": 30
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.0512,
+              21.0077
+            ],
+            [
+              75.9081,
+              21.3186
+            ],
+            [
+              75.5626,
+              21.4474
+            ],
+            [
+              75.2171,
+              21.3186
+            ],
+            [
+              75.074,
+              21.0077
+            ],
+            [
+              75.2171,
+              20.6968
+            ],
+            [
+              75.5626,
+              20.568
+            ],
+            [
+              75.9081,
+              20.6968
+            ],
+            [
+              76.0512,
+              21.0077
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "nandurbar",
+        "name": "Nandurbar",
+        "marathi_name": "\u0928\u0902\u0926\u0941\u0930\u092c\u093e\u0930",
+        "division": "nashik",
+        "risk_level": "NORMAL",
+        "risk_score": 26
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.5589,
+              21.3688
+            ],
+            [
+              74.4653,
+              21.5722
+            ],
+            [
+              74.2393,
+              21.6565
+            ],
+            [
+              74.0133,
+              21.5722
+            ],
+            [
+              73.9197,
+              21.3688
+            ],
+            [
+              74.0133,
+              21.1654
+            ],
+            [
+              74.2393,
+              21.0811
+            ],
+            [
+              74.4653,
+              21.1654
+            ],
+            [
+              74.5589,
+              21.3688
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "chhatrapati_sambhajinagar",
+        "name": "Chhatrapati Sambhajinagar",
+        "marathi_name": "\u091b\u0924\u094d\u0930\u092a\u0924\u0940 \u0938\u0902\u092d\u093e\u091c\u0940\u0928\u0917\u0930",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "ADVISORY",
+        "risk_score": 38
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.7962,
+              19.8762
+            ],
+            [
+              75.6635,
+              20.1644
+            ],
+            [
+              75.3433,
+              20.2838
+            ],
+            [
+              75.0231,
+              20.1644
+            ],
+            [
+              74.8904,
+              19.8762
+            ],
+            [
+              75.0231,
+              19.588
+            ],
+            [
+              75.3433,
+              19.4686
+            ],
+            [
+              75.6635,
+              19.588
+            ],
+            [
+              75.7962,
+              19.8762
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "jalna",
+        "name": "Jalna",
+        "marathi_name": "\u091c\u093e\u0932\u0928\u093e",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "NORMAL",
+        "risk_score": 22
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.2773,
+              19.8347
+            ],
+            [
+              76.1614,
+              20.0865
+            ],
+            [
+              75.8816,
+              20.1909
+            ],
+            [
+              75.6018,
+              20.0865
+            ],
+            [
+              75.4859,
+              19.8347
+            ],
+            [
+              75.6018,
+              19.5829
+            ],
+            [
+              75.8816,
+              19.4785
+            ],
+            [
+              76.1614,
+              19.5829
+            ],
+            [
+              76.2773,
+              19.8347
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "beed",
+        "name": "Beed",
+        "marathi_name": "\u092c\u0940\u0921",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "NORMAL",
+        "risk_score": 31
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.2259,
+              18.9891
+            ],
+            [
+              76.0895,
+              19.2855
+            ],
+            [
+              75.7601,
+              19.4083
+            ],
+            [
+              75.4307,
+              19.2855
+            ],
+            [
+              75.2943,
+              18.9891
+            ],
+            [
+              75.4307,
+              18.6927
+            ],
+            [
+              75.7601,
+              18.5699
+            ],
+            [
+              76.0895,
+              18.6927
+            ],
+            [
+              76.2259,
+              18.9891
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dharashiv",
+        "name": "Dharashiv",
+        "marathi_name": "\u0927\u093e\u0930\u093e\u0936\u093f\u0935",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "NORMAL",
+        "risk_score": 29
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.4338,
+              18.1856
+            ],
+            [
+              76.319,
+              18.435
+            ],
+            [
+              76.0419,
+              18.5383
+            ],
+            [
+              75.7648,
+              18.435
+            ],
+            [
+              75.65,
+              18.1856
+            ],
+            [
+              75.7648,
+              17.9362
+            ],
+            [
+              76.0419,
+              17.8329
+            ],
+            [
+              76.319,
+              17.9362
+            ],
+            [
+              76.4338,
+              18.1856
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "nanded",
+        "name": "Nanded",
+        "marathi_name": "\u0928\u093e\u0902\u0926\u0947\u0921",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "ADVISORY",
+        "risk_score": 46
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.7832,
+              19.1383
+            ],
+            [
+              77.6478,
+              19.4324
+            ],
+            [
+              77.321,
+              19.5543
+            ],
+            [
+              76.9942,
+              19.4324
+            ],
+            [
+              76.8588,
+              19.1383
+            ],
+            [
+              76.9942,
+              18.8442
+            ],
+            [
+              77.321,
+              18.7223
+            ],
+            [
+              77.6478,
+              18.8442
+            ],
+            [
+              77.7832,
+              19.1383
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "latur",
+        "name": "Latur",
+        "marathi_name": "\u0932\u093e\u0924\u0942\u0930",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "NORMAL",
+        "risk_score": 34
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.9415,
+              18.4088
+            ],
+            [
+              76.8299,
+              18.6513
+            ],
+            [
+              76.5604,
+              18.7518
+            ],
+            [
+              76.2909,
+              18.6513
+            ],
+            [
+              76.1793,
+              18.4088
+            ],
+            [
+              76.2909,
+              18.1663
+            ],
+            [
+              76.5604,
+              18.0658
+            ],
+            [
+              76.8299,
+              18.1663
+            ],
+            [
+              76.9415,
+              18.4088
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parbhani",
+        "name": "Parbhani",
+        "marathi_name": "\u092a\u0930\u092d\u0923\u0940",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "NORMAL",
+        "risk_score": 25
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.1343,
+              19.2686
+            ],
+            [
+              77.0278,
+              19.4999
+            ],
+            [
+              76.7708,
+              19.5957
+            ],
+            [
+              76.5138,
+              19.4999
+            ],
+            [
+              76.4073,
+              19.2686
+            ],
+            [
+              76.5138,
+              19.0373
+            ],
+            [
+              76.7708,
+              18.9415
+            ],
+            [
+              77.0278,
+              19.0373
+            ],
+            [
+              77.1343,
+              19.2686
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hingoli",
+        "name": "Hingoli",
+        "marathi_name": "\u0939\u093f\u0902\u0917\u094b\u0932\u0940",
+        "division": "chhatrapati_sambhajinagar",
+        "risk_level": "NORMAL",
+        "risk_score": 19
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.4502,
+              19.718
+            ],
+            [
+              77.3615,
+              19.9109
+            ],
+            [
+              77.1472,
+              19.9907
+            ],
+            [
+              76.9329,
+              19.9109
+            ],
+            [
+              76.8442,
+              19.718
+            ],
+            [
+              76.9329,
+              19.5251
+            ],
+            [
+              77.1472,
+              19.4453
+            ],
+            [
+              77.3615,
+              19.5251
+            ],
+            [
+              77.4502,
+              19.718
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "amravati",
+        "name": "Amravati",
+        "marathi_name": "\u0905\u092e\u0930\u093e\u0935\u0924\u0940",
+        "division": "amravati",
+        "risk_level": "ADVISORY",
+        "risk_score": 39
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              78.2773,
+              20.9374
+            ],
+            [
+              78.1316,
+              21.2542
+            ],
+            [
+              77.7796,
+              21.3854
+            ],
+            [
+              77.4276,
+              21.2542
+            ],
+            [
+              77.2819,
+              20.9374
+            ],
+            [
+              77.4276,
+              20.6206
+            ],
+            [
+              77.7796,
+              20.4894
+            ],
+            [
+              78.1316,
+              20.6206
+            ],
+            [
+              78.2773,
+              20.9374
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "akola",
+        "name": "Akola",
+        "marathi_name": "\u0905\u0915\u094b\u0932\u093e",
+        "division": "amravati",
+        "risk_level": "NORMAL",
+        "risk_score": 27
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3401,
+              20.7002
+            ],
+            [
+              77.2429,
+              20.9114
+            ],
+            [
+              77.0082,
+              20.9989
+            ],
+            [
+              76.7735,
+              20.9114
+            ],
+            [
+              76.6763,
+              20.7002
+            ],
+            [
+              76.7735,
+              20.489
+            ],
+            [
+              77.0082,
+              20.4015
+            ],
+            [
+              77.2429,
+              20.489
+            ],
+            [
+              77.3401,
+              20.7002
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "buldhana",
+        "name": "Buldhana",
+        "marathi_name": "\u092c\u0941\u0932\u0922\u093e\u0923\u093e",
+        "division": "amravati",
+        "risk_level": "NORMAL",
+        "risk_score": 25
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              76.6264,
+              20.5293
+            ],
+            [
+              76.4968,
+              20.8111
+            ],
+            [
+              76.1837,
+              20.9278
+            ],
+            [
+              75.8706,
+              20.8111
+            ],
+            [
+              75.741,
+              20.5293
+            ],
+            [
+              75.8706,
+              20.2475
+            ],
+            [
+              76.1837,
+              20.1308
+            ],
+            [
+              76.4968,
+              20.2475
+            ],
+            [
+              76.6264,
+              20.5293
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "washim",
+        "name": "Washim",
+        "marathi_name": "\u0935\u093e\u0936\u0940\u092e",
+        "division": "amravati",
+        "risk_level": "NORMAL",
+        "risk_score": 21
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.4584,
+              20.111
+            ],
+            [
+              77.3637,
+              20.3168
+            ],
+            [
+              77.135,
+              20.4021
+            ],
+            [
+              76.9063,
+              20.3168
+            ],
+            [
+              76.8116,
+              20.111
+            ],
+            [
+              76.9063,
+              19.9052
+            ],
+            [
+              77.135,
+              19.8199
+            ],
+            [
+              77.3637,
+              19.9052
+            ],
+            [
+              77.4584,
+              20.111
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "yavatmal",
+        "name": "Yavatmal",
+        "marathi_name": "\u092f\u0935\u0924\u092e\u093e\u0933",
+        "division": "amravati",
+        "risk_level": "NORMAL",
+        "risk_score": 29
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              78.6454,
+              20.3888
+            ],
+            [
+              78.4916,
+              20.7229
+            ],
+            [
+              78.1204,
+              20.8613
+            ],
+            [
+              77.7492,
+              20.7229
+            ],
+            [
+              77.5954,
+              20.3888
+            ],
+            [
+              77.7492,
+              20.0547
+            ],
+            [
+              78.1204,
+              19.9163
+            ],
+            [
+              78.4916,
+              20.0547
+            ],
+            [
+              78.6454,
+              20.3888
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "nagpur",
+        "name": "Nagpur",
+        "marathi_name": "\u0928\u093e\u0917\u092a\u0942\u0930",
+        "division": "nagpur",
+        "risk_level": "NORMAL",
+        "risk_score": 35
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              79.5362,
+              21.1458
+            ],
+            [
+              79.405,
+              21.4309
+            ],
+            [
+              79.0882,
+              21.549
+            ],
+            [
+              78.7714,
+              21.4309
+            ],
+            [
+              78.6402,
+              21.1458
+            ],
+            [
+              78.7714,
+              20.8607
+            ],
+            [
+              79.0882,
+              20.7426
+            ],
+            [
+              79.405,
+              20.8607
+            ],
+            [
+              79.5362,
+              21.1458
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wardha",
+        "name": "Wardha",
+        "marathi_name": "\u0935\u0930\u094d\u0927\u093e",
+        "division": "nagpur",
+        "risk_level": "NORMAL",
+        "risk_score": 23
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              78.96,
+              20.7453
+            ],
+            [
+              78.8552,
+              20.973
+            ],
+            [
+              78.6022,
+              21.0673
+            ],
+            [
+              78.3492,
+              20.973
+            ],
+            [
+              78.2444,
+              20.7453
+            ],
+            [
+              78.3492,
+              20.5176
+            ],
+            [
+              78.6022,
+              20.4233
+            ],
+            [
+              78.8552,
+              20.5176
+            ],
+            [
+              78.96,
+              20.7453
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bhandara",
+        "name": "Bhandara",
+        "marathi_name": "\u092d\u0902\u0921\u093e\u0930\u093e",
+        "division": "nagpur",
+        "risk_level": "ADVISORY",
+        "risk_score": 44
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              79.9352,
+              21.1714
+            ],
+            [
+              79.853,
+              21.3502
+            ],
+            [
+              79.6543,
+              21.4243
+            ],
+            [
+              79.4556,
+              21.3502
+            ],
+            [
+              79.3734,
+              21.1714
+            ],
+            [
+              79.4556,
+              20.9926
+            ],
+            [
+              79.6543,
+              20.9185
+            ],
+            [
+              79.853,
+              20.9926
+            ],
+            [
+              79.9352,
+              21.1714
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gondia",
+        "name": "Gondia",
+        "marathi_name": "\u0917\u094b\u0902\u0926\u093f\u092f\u093e",
+        "division": "nagpur",
+        "risk_level": "ADVISORY",
+        "risk_score": 41
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.5281,
+              21.4598
+            ],
+            [
+              80.4308,
+              21.6711
+            ],
+            [
+              80.1961,
+              21.7586
+            ],
+            [
+              79.9614,
+              21.6711
+            ],
+            [
+              79.8641,
+              21.4598
+            ],
+            [
+              79.9614,
+              21.2485
+            ],
+            [
+              80.1961,
+              21.161
+            ],
+            [
+              80.4308,
+              21.2485
+            ],
+            [
+              80.5281,
+              21.4598
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "chandrapur",
+        "name": "Chandrapur",
+        "marathi_name": "\u091a\u0902\u0926\u094d\u0930\u092a\u0942\u0930",
+        "division": "nagpur",
+        "risk_level": "ADVISORY",
+        "risk_score": 49
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              79.778,
+              19.9615
+            ],
+            [
+              79.6368,
+              20.2682
+            ],
+            [
+              79.2961,
+              20.3952
+            ],
+            [
+              78.9554,
+              20.2682
+            ],
+            [
+              78.8142,
+              19.9615
+            ],
+            [
+              78.9554,
+              19.6548
+            ],
+            [
+              79.2961,
+              19.5278
+            ],
+            [
+              79.6368,
+              19.6548
+            ],
+            [
+              79.778,
+              19.9615
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gadchiroli",
+        "name": "Gadchiroli",
+        "marathi_name": "\u0917\u0921\u091a\u093f\u0930\u094b\u0932\u0940",
+        "division": "nagpur",
+        "risk_level": "HIGH",
+        "risk_score": 67
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.5447,
+              20.1809
+            ],
+            [
+              80.3863,
+              20.525
+            ],
+            [
+              80.0039,
+              20.6676
+            ],
+            [
+              79.6215,
+              20.525
+            ],
+            [
+              79.4631,
+              20.1809
+            ],
+            [
+              79.6215,
+              19.8368
+            ],
+            [
+              80.0039,
+              19.6942
+            ],
+            [
+              80.3863,
+              19.8368
+            ],
+            [
+              80.5447,
+              20.1809
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

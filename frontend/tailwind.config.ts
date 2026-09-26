@@ -63,6 +63,35 @@ const config: Config = {
         "risk-critical": "#DC2626",
         "risk-critical-surface": "#FEF2F2",
         "risk-critical-border": "#FECACA",
+
+        // === Maharashtra State Operations Center Light Theme tokens ===
+        command: {
+          bg: "#F5F6F8",
+          panel: "#FFFFFF",
+          elevated: "#F0F2F5",
+          border: "#D9DDE3",
+          "border-strong": "#CBD0D8",
+          text: "#171A1F",
+          muted: "#5F6670",
+          faint: "#9096A2",
+          accent: "#1E40AF", // Authoritative navy
+          "accent-subtle": "#EFF6FF",
+          normal: "#16A34A",
+          "normal-bg": "#DCFCE7",
+          "normal-border": "#BBF7D0",
+          advisory: "#2563EB",
+          "advisory-bg": "#DBEAFE",
+          "advisory-border": "#BFDBFE",
+          warning: "#D97706",
+          "warning-bg": "#FEF3C7",
+          "warning-border": "#FDE68A",
+          high: "#EA580C",
+          "high-bg": "#FFEDD5",
+          "high-border": "#FED7AA",
+          critical: "#DC2626",
+          "critical-bg": "#FEE2E2",
+          "critical-border": "#FECACA",
+        },
       },
       fontFamily: {
         sans: [

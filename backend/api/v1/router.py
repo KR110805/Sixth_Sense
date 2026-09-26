@@ -12,6 +12,10 @@ from .agents import router as agents_router
 from .ml import router as ml_router
 from .rsf_ml import router as rsf_ml_router
 from .risk_fusion import router as risk_fusion_router
+from .maharashtra import router as maharashtra_router
+from .response_simulation import router as simulation_router
+from .demo_protocol import router as demo_protocol_router
+from .mobile_roles import router as mobile_roles_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 api_v1_router.include_router(system_router)
@@ -27,3 +31,8 @@ api_v1_router.include_router(agents_router, prefix="/agents", tags=["Specialized
 api_v1_router.include_router(ml_router, prefix="/ml", tags=["Machine Learning Susceptibility"])
 api_v1_router.include_router(rsf_ml_router, prefix="/ml", tags=["RSF Dynamic Early Warning"])
 api_v1_router.include_router(risk_fusion_router, prefix="/risk", tags=["Risk Fusion"])
+api_v1_router.include_router(maharashtra_router, prefix="/maharashtra", tags=["Maharashtra State Operations"])
+api_v1_router.include_router(simulation_router, tags=["Safe Route & Response Simulation"])
+api_v1_router.include_router(demo_protocol_router, tags=["Demo Protocol & Disaster Simulation"])
+api_v1_router.include_router(mobile_roles_router, tags=["Pune Multi-Role Mobile Response"])
+
